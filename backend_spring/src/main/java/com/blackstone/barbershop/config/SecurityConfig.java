@@ -36,7 +36,7 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/login", "/api/auth/register",
+                .requestMatchers("/api/health", "/api/auth/login", "/api/auth/register",
                         "/api/payments/midtrans/webhook", "/error").permitAll()
                 .requestMatchers("/api/auth/provision").hasRole("ADMIN")
                 .anyRequest().authenticated()
@@ -54,7 +54,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(java.util.Arrays.stream(allowedOrigins.split(","))
+        config.setAllowedOriginPatterns(java.util.Arrays.stream(allowedOrigins.split(","))
                 .map(origin -> origin.trim())
                 .filter(origin -> !origin.isEmpty())
                 .toList());

@@ -110,8 +110,8 @@ def verify_token(token: str, secret: str) -> Optional[Principal]:
 
 
 def get_ai_secret() -> str:
-    """Baca secret dari environment. Wajib >= 32 karakter seperti Spring Boot."""
-    secret = os.environ.get("AI_JWT_SECRET", "")
+    """Baca secret dari environment (AI_JWT_SECRET atau JWT_SECRET). Wajib >= 32 karakter."""
+    secret = os.environ.get("AI_JWT_SECRET") or os.environ.get("JWT_SECRET", "")
     if len(secret.encode("utf-8")) < 32:
         raise JwtConfigurationError(
             "AI_JWT_SECRET must contain at least 32 characters and match JWT_SECRET."

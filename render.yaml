@@ -1,0 +1,75 @@
+# Render Blueprint - Blackstone Barbershop Fullstack (100% Free Tier, Tanpa Kartu Kredit)
+# Memecah backend Spring Boot, FastAPI AI, dan Frontend Static Site agar masing-masing
+# berjalan aman di batas RAM 512 MB Free Tier dan terhubung ke MySQL eksternal gratis (TiDB Cloud / Aiven).
+
+envVarGroups:
+  - name: blackstone-shared-secrets
+    envVars:
+      - key: DB_URL
+        sync: false # Contoh TiDB Cloud: jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/blackstone_db?sslMode=REQUIRED&serverTimezone=Asia/Jakarta
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true # Otomatis di-generate >=32 karakter & dipakai bersama Core API + AI
+
+services:
+  # 1. Core Backend API (Java 17 + Spring Boot 3.2.5) - Free Web Service (512 MB RAM)
+  - type: web
+    name: blackstone-core-api
+    runtime: docker
+    plan: free
+    rootDir: backend_spring
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: blackstone-shared-secrets
+      - key: JAVA_OPTS
+        value: -XX:MaxRAMPercentage=65.0 -XX:+UseSerialGC -Xss512k
+      - key: HIKARI_MAX_POOL_SIZE
+        value: "8"
+      - key: HIKARI_MIN_IDLE
+        value: "2"
+      - key: TOMCAT_MAX_THREADS
+        value: "60"
+      - key: TOMCAT_MIN_SPARE
+        value: "10"
+      - key: JPA_DDL_AUTO
+        value: update
+      - key: APP_SEED_DEMO_DATA
+        value: "true"
+      - key: APP_AUTH_DEMO_MODE
+        value: "true"
+      - key: APP_AUTH_DEMO_PASSWORD
+        value: Blackstone123
+      - key: CORS_ALLOWED_ORIGINS
+        value: http://localhost:3000,http://localhost:8080,http://localhost:8081,https://*.onrender.com
+
+  # 2. AI Vision Engine (Python FastAPI) - Free Web Service (512 MB RAM)
+  - type: web
+    name: blackstone-ai-vision
+    runtime: docker
+    plan: free
+    rootDir: backend_ai
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/ai/health
+    envVars:
+      - fromGroup: blackstone-shared-secrets
+      - key: AI_WORKERS
+        value: "2"
+      - key: AI_CORS_ALLOWED_ORIGINS
+        value: http://localhost:3000,http://localhost:8080,http://localhost:8081
+      - key: AI_CORS_ORIGIN_REGEX
+        value: ^https://.*\.onrender\.com$
+
+  # 3. Web Showcase & Live API Console - Free Static Site (24/7 Global CDN)
+  - type: web
+    name: blackstone-web
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: web_showcase
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=300

@@ -34,10 +34,11 @@ ALLOWED_CONTENT_TYPES = ("image/jpeg", "image/jpg", "image/png", "image/webp")
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
-        "AI_CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:8080"
+        "AI_CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:8080,http://localhost:8081"
     ).split(",")
     if origin.strip()
 ]
+ALLOWED_ORIGIN_REGEX = os.environ.get("AI_CORS_ORIGIN_REGEX", r"^https://.*\.onrender\.com$")
 
 app = FastAPI(
     title="Blackstone Barbershop AI Vision Engine",
@@ -48,6 +49,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX or None,
     # Wajib False: allow_origins="*" bersama kredensial adalah kombinasi berbahaya.
     allow_credentials=False,
     allow_methods=["GET", "POST"],
@@ -195,7 +197,8 @@ def require_principal(authorization: Optional[str] = Header(default=None)) -> Pr
 @app.get("/api/ai/health")
 def health_check() -> dict:
     # Hanya melaporkan status konfigurasi, tanpa membocorkan nilai secret.
-    secret_configured = len(os.environ.get("AI_JWT_SECRET", "").encode("utf-8")) >= 32
+    secret = os.environ.get("AI_JWT_SECRET") or os.environ.get("JWT_SECRET", "")
+    secret_configured = len(secret.encode("utf-8")) >= 32
     return {
         "status": "ONLINE",
         "model": "Blackstone-FaceVision-v2.1",

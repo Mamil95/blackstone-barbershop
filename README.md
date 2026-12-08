@@ -251,14 +251,14 @@ python web_showcase/server.py
 #### Google Lighthouse 13.7.0 (`web_showcase`)
 | Kategori / Metrik | Baseline | Optimized | Perubahan |
 |---|---:|---:|---:|
-| Performance | 93 | **95** | +2 pts |
+| Performance | 93 | **94** | +1 pt |
 | Accessibility | 75 | **100** | +25 pts |
 | Best Practices | 100 | **100** | Optimal |
 | SEO | 75 | **100** | +25 pts |
-| First Contentful Paint (FCP) | 2.6 s | **0.8 s** | **-69.2%** |
-| Largest Contentful Paint (LCP) | 2.6 s | **0.8 s** | **-69.2%** |
+| First Contentful Paint (FCP) | 2.6 s | **0.9 s** | **-65.4%** |
+| Largest Contentful Paint (LCP) | 2.6 s | **0.9 s** | **-65.4%** |
 | Speed Index | 2.7 s | **1.5 s** | **-44.4%** |
-| Time to Interactive (TTI) | 2.6 s | **1.2 s** | **-53.8%** |
+| Time to Interactive (TTI) | 2.6 s | **1.3 s** | **-50.0%** |
 
 #### Grafana k6 Load Test v2.4.0 (50 VUs, 40s — Spring Boot + FastAPI AI)
 | Metrik | Baseline | Optimized | Peningkatan |
@@ -275,3 +275,4 @@ python web_showcase/server.py
 - Laporan PDF Lengkap: [reports/Laporan_Optimasi_Kelompok_12.pdf](reports/Laporan_Optimasi_Kelompok_12.pdf)
 - Laporan Lighthouse: [reports/lighthouse/lighthouse-baseline.html](reports/lighthouse/lighthouse-baseline.html) & [reports/lighthouse/lighthouse-optimized.html](reports/lighthouse/lighthouse-optimized.html)
 - Keluaran Load Test k6: [reports/k6/k6-baseline-output.txt](reports/k6/k6-baseline-output.txt), [reports/k6/k6-optimized-output.txt](reports/k6/k6-optimized-output.txt), dan skrip [reports/k6/k6_loadtest.js](reports/k6/k6_loadtest.js)
+- Panduan Deploy Gratis 24/7 (Render + TiDB Cloud MySQL): [DEPLOY_RENDER.md](DEPLOY_RENDER.md) & Blueprint [render.yaml](render.yaml)
