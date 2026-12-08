@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackstone Barbershop - D2C Mobile Platform & System Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0D0D11;
+      --bg-surface: #17171C;
+      --bg-card: #202028;
+      --bg-elevated: #2A2A36;
+      --gold-primary: #E5A93C;
+      --gold-light: #F3C76F;
+      --gold-dark: #C78C26;
+      --text-white: #FFFFFF;
+      --text-gray: #9CA3AF;
+      --text-muted: #6B7280;
+      --success-green: #10B981;
+      --border-color: #2E2E3C;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: rgba(23, 23, 28, 0.95);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gold-primary);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-size: 20px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--gold-primary);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 12px;
+    }
+
+    .nav-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-gray);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill.active, .nav-pill:hover {
+      background: var(--gold-primary);
+      color: #000;
+      border-color: var(--gold-primary);
+    }
+
+    /* Main Container */
+    .container {
+      display: flex;
+      flex: 1;
+      padding: 24px 32px;
+      gap: 32px;
+    }
+
+    /* Screen Selector Sidebar */
+    .sidebar {
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .screen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .screen-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .screen-item:hover, .screen-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--gold-primary);
+      transform: translateX(4px);
+    }
+
+    .screen-item.active .screen-badge {
+      background: var(--gold-primary);
+      color: #000;
+    }
+
+    .screen-info h4 {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .screen-info p {
+      font-size: 11px;
+      color: var(--text-gray);
+    }
+
+    .screen-badge {
+      font-size: 10px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-gray);
+      font-weight: 700;
+    }
+
+    /* Phone Device Simulator */
+    .simulator-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #1b1b24 0%, #0d0d11 100%);
+      border-radius: 24px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      position: relative;
+    }
+
+    .phone-mockup {
+      width: 390px;
+      height: 780px;
+      background: var(--bg-dark);
+      border: 8px solid #282833;
+      border-radius: 46px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .phone-notch {
+      width: 140px;
+      height: 24px;
+      background: #282833;
+      border-radius: 0 0 16px 16px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+    }
+
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .screen-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .screen-content::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 4px;
+    }
+
+    /* System Stats & API Console Panel */
+    .api-panel {
+      width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .console-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .console-header h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-primary);
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--success-green);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success-green);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .api-btn {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: var(--text-white);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+
+    .api-btn:hover {
+      background: var(--border-color);
+      border-color: var(--gold-primary);
+    }
+
+    .log-terminal {
+      background: #09090c;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      height: 180px;
+      overflow-y: auto;
+      line-height: 1.5;
+      border: 1px solid #1c1c24;
+    }
+
+    /* Screen UI Components inside phone */
+    .app-header {
+      padding: 38px 18px 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-dark);
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .app-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .app-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-ui {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .gold-btn {
+      background: var(--gold-primary);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .bottom-nav {
+      height: 60px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 10px;
+    }
+
+    .nav-icon {
+      color: var(--text-muted);
+      font-size: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-icon span {
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    .nav-icon.active {
+      color: var(--gold-primary);
+    }
+
+    .nav-center-action {
+      width: 44px;
+      height: 44px;
+      background: var(--gold-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    /* Compact Booking Date Chips */
+    .day-chip {
+      flex: 0 0 auto;
+      width: 54px;
+      padding: 7px 0;
+      text-align: center;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-chip:hover {
+      border-color: var(--gold-primary);
+    }
+
+    .day-chip.active {
+      background: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: #000;
+    }
+
+    .day-name {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-gray);
+    }
+
+    .day-num {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-white);
+      line-height: 1.2;
+    }
+
+    .day-mon {
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .day-chip.active .day-name,
+    .day-chip.active .day-num,
+    .day-chip.active .day-mon {
+      color: #000;
+    }
+
+    .time-chip {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .time-chip.active {
+      background: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: #000;
+    }
+
+    .time-chip.disabled {
+      opacity: 0.35;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .schedule-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      margin: 10px 0;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    .schedule-summary .summary-text {
+      flex: 1;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .schedule-summary .summary-tag {
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--gold-primary);
+    }
+
+    /* Payment method rows */
+    .pay-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pay-option:hover {
+      border-color: var(--gold-primary);
+    }
+
+    .pay-option.selected {
+      border-color: var(--gold-primary);
+      background: var(--bg-elevated);
+    }
+
+    .pay-option.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pay-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-option.selected .pay-radio {
+      border-color: var(--gold-primary);
+    }
+
+    .pay-option.selected .pay-radio::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+    }
+
+    .pay-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      color: var(--gold-primary);
+      flex: 0 0 auto;
+    }
+
+    .pay-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .pay-desc {
+      font-size: 10px;
+      color: var(--text-gray);
+      margin-top: 1px;
+    }
+
+    .qr-panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #000;
+      text-align: center;
+    }
+
+    .bank-chip,
+    .wallet-chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .bank-chip.selected,
+    .bank-chip:hover {
+      background: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: #000;
+    }
+
+    .wallet-chip:hover {
+      border-color: var(--gold-primary);
+      color: var(--gold-primary);
+    }
+
+    /* Google Maps showcase embed */
+    .gmap-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      filter: invert(92%) hue-rotate(180deg) saturate(70%) contrast(95%);
+    }
+
+    .map-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: radial-gradient(circle at center, #1e1e28 0%, #0d0d11 100%);
+      color: var(--text-gray);
+      font-size: 11px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .map-fallback.hidden {
+      display: none;
+    }
+
+    .map-overlay-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      background: rgba(23, 23, 28, 0.95);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--gold-primary);
+    }
+
+    .map-cat {
+      flex: 1;
+      padding: 7px 0;
+      border-radius: 9px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-gray);
+      cursor: pointer;
+    }
+
+    .map-cat.active {
+      background: var(--gold-primary);
+      border-color: var(--gold-primary);
+      color: #000;
+    }
+
+    /* Login showcase */
+    .login-field {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-white);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .login-field:focus {
+      border-color: var(--gold-primary);
+    }
+
+    .role-tab {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .role-tab.active {
+      background: var(--gold-primary);
+      color: #000;
+    }
+
+    .login-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-size: 10px;
+      line-height: 1.5;
+      color: #fca5a5;
+    }
+
+    .login-alert.show {
+      display: flex;
+    }
+
+    .login-ok {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-size: 10px;
+      line-height: 1.5;
+      color: #6ee7b7;
+    }
+
+    .login-ok.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Navigation -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-scissors"></i></div>
+      <div>
+        <div class="brand-title">BLACKSTONE BARBERSHOP</div>
+        <div class="brand-subtitle">D2C ON-DEMAND GROOMING PLATFORM</div>
+      </div>
+    </div>
+
+    <div class="header-nav">
+      <div class="nav-pill active" onclick="switchMode('customer')"><i class="fa-solid fa-user"></i> Customer App</div>
+      <div class="nav-pill" onclick="switchMode('barber')"><i class="fa-solid fa-cut"></i> Barber Partner App</div>
+      <div class="nav-pill" onclick="runPingSimulation()"><i class="fa-solid fa-satellite-dish"></i> 10s GPS Ping Live Test</div>
+    </div>
+  </header>
+
+  <!-- Content Workspace -->
+  <div class="container">
+    
+    <!-- Left Navigation Sidebar -->
+    <div class="sidebar">
+      <div class="section-title">Semua Layar Mockup Desain (10/10)</div>
+      
+      <div class="screen-list" id="screenList">
+        <div class="screen-item active" onclick="loadScreen(1)">
+          <div class="screen-info">
+            <h4>1. Home Service Booking</h4>
+            <p>Fase 1: Alamat, Tanggal Ringkas, Marco Veratti</p>
+          </div>
+          <span class="screen-badge">Fase 1</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(2)">
+          <div class="screen-info">
+            <h4>2. AI Face Scanner</h4>
+            <p>Deteksi Oval Shape & Hair Match</p>
+          </div>
+          <span class="screen-badge">AI Vision</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(3)">
+          <div class="screen-info">
+            <h4>3. Checkout &amp; Pembayaran</h4>
+            <p>QRIS, VA, E-Wallet, Tunai, COD</p>
+          </div>
+          <span class="screen-badge">Midtrans</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(4)">
+          <div class="screen-info">
+            <h4>4. Customer Home</h4>
+            <p>Google Maps Live & Pilihan Layanan</p>
+          </div>
+          <span class="screen-badge">G-Maps</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(5)">
+          <div class="screen-info">
+            <h4>5. Barber Dashboard</h4>
+            <p>Marco Veratti • Rp 845.000 • Job Aktif</p>
+          </div>
+          <span class="screen-badge">Barber</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(6)">
+          <div class="screen-info">
+            <h4>6. Detail Pesanan Barber</h4>
+            <p>Siska Amelia • AI Match • Rincian</p>
+          </div>
+          <span class="screen-badge">Barber</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(7)">
+          <div class="screen-info">
+            <h4>7. Live Tracking & Navigasi</h4>
+            <p>Fase 3: 10s GPS Ping & Slider Tiba</p>
+          </div>
+          <span class="screen-badge">Fase 3</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(8)">
+          <div class="screen-info">
+            <h4>8. Dompet Barber</h4>
+            <p>Rp 845.000 • Rp 12.4M • Tarik Dana</p>
+          </div>
+          <span class="screen-badge">Finansial</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(9)">
+          <div class="screen-info">
+            <h4>9. Jadwal Barber</h4>
+            <p>Time Slots, In-Store vs Home</p>
+          </div>
+          <span class="screen-badge">Jadwal</span>
+        </div>
+
+        <div class="screen-item" onclick="loadScreen(10)">
+          <div class="screen-info">
+            <h4>10. Login &amp; Error Database</h4>
+            <p>Akun demo, validasi, pesan error jelas</p>
+          </div>
+          <span class="screen-badge">Fix</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Phone Simulator -->
+    <div class="simulator-area">
+      <div class="phone-mockup">
+        <div class="phone-notch"></div>
+        <div class="screen-content" id="phoneScreen">
+          <!-- Dynamic Screen Loaded Here via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right API & System Console -->
+    <div class="api-panel">
+      <div class="console-card">
+        <div class="console-header">
+          <h3>Sistem Backend & Microservices</h3>
+          <div class="live-badge"><div class="live-dot"></div> READY</div>
+        </div>
+        
+        <p style="font-size: 11px; color: var(--text-gray); margin-bottom: 14px;">
+          Pengujian langsung endpoint REST API Java Spring Boot, MySQL relasional, dan AI Vision:
+        </p>
+
+        <button class="api-btn" onclick="testCreateOrderApi()">
+          <span><i class="fa-solid fa-cart-shopping" style="color:var(--gold-primary)"></i> POST /api/orders/create</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="testGetBarberScheduleApi()">
+          <span><i class="fa-solid fa-calendar-check" style="color:var(--gold-primary)"></i> GET /api/barbers/1/schedule</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="runPingSimulation()">
+          <span><i class="fa-solid fa-location-arrow" style="color:var(--gold-primary)"></i> POST /api/tracking/ping (10s)</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="testMidtransWebhook()">
+          <span><i class="fa-solid fa-qrcode" style="color:var(--gold-primary)"></i> POST /api/payments/midtrans/webhook</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="testAiVision()">
+          <span><i class="fa-solid fa-brain" style="color:var(--gold-primary)"></i> POST /api/ai/scan-face</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="runFaceScan()">
+          <span><i class="fa-solid fa-face-smile" style="color:var(--gold-primary)"></i> Simulasi Scan Wajah</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+
+        <button class="api-btn" onclick="loadScreen(10)">
+          <span><i class="fa-solid fa-right-to-bracket" style="color:var(--gold-primary)"></i> POST /api/auth/login</span>
+          <i class="fa-solid fa-play"></i>
+        </button>
+      </div>
+
+      <!-- Realtime Log Terminal -->
+      <div class="console-card" style="flex:1; display:flex; flex-direction:column;">
+        <div class="console-header">
+          <h3>Real-time Engine Logs</h3>
+          <span style="font-size:10px; color:var(--text-muted);">WebSocket / REST</span>
+        </div>
+        <div class="log-terminal" id="logTerminal">
+[SYSTEM] Blackstone Core Services Loaded.<br>
+[SPRING BOOT] Port: 8080 | MySQL 8.0 connected.<br>
+[FASTAPI AI] Port: 5000 | FaceVision Model initialized.<br>
+[GEO TRACKING] 10s ping daemon standby.<br>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let activeScreen = 1;
+    let gpsInterval = null;
+    let pingCount = 0;
+
+    function log(msg) {
+      const term = document.getElementById('logTerminal');
+      const time = new Date().toLocaleTimeString();
+      term.innerHTML += `[${time}] ${msg}<br>`;
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function switchMode(mode) {
+      document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+      if (mode === 'customer') {
+        event.target.classList.add('active');
+        loadScreen(1);
+      } else {
+        event.target.classList.add('active');
+        loadScreen(5);
+      }
+    }
+
+    function loadScreen(id) {
+      activeScreen = id;
+      document.querySelectorAll('.screen-item').forEach((item, index) => {
+        if (index + 1 === id) item.classList.add('active');
+        else item.classList.remove('active');
+      });
+
+      const container = document.getElementById('phoneScreen');
+
+      switch(id) {
+        case 1: // Home Service Booking (Fase 1 Tugas Pertama)
+          container.innerHTML = `
+            <div class="app-header">
+              <i class="fa-solid fa-arrow-left" onclick="loadScreen(4)"></i>
+              <h3>Home Service Booking</h3>
+              <div style="width:20px"></div>
+            </div>
+            <div class="app-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="section-title">DELIVERY ADDRESS</span>
+                <span style="color:var(--gold-primary); font-size:11px; font-weight:700; cursor:pointer;">Edit Map</span>
+              </div>
+              <div class="card-ui" style="display:flex; align-items:center; gap:12px;">
+                <div style="width:40px; height:40px; background:var(--bg-elevated); border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--gold-primary); font-size:18px;">
+                  <i class="fa-solid fa-house"></i>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:13px; font-weight:800;">Apartemen Sudirman Tower</div>
+                  <div style="font-size:11px; color:var(--text-gray); margin-top:2px;">Lantai 12, Unit 4B, Jl. Jend Sudirman No. 12, Jakarta Selatan</div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-muted); font-size:12px;"></i>
+              </div>
+
+              <div class="section-title">SELECT SCHEDULE</div>
+              <div style="display:flex; gap:6px; overflow-x:auto;">
+                <div class="day-chip active">
+                  <div class="day-name">Hari ini</div>
+                  <div class="day-num">12</div>
+                  <div class="day-mon">Okt</div>
+                </div>
+                <div class="day-chip">
+                  <div class="day-name">Rab</div>
+                  <div class="day-num">13</div>
+                  <div class="day-mon">Okt</div>
+                </div>
+                <div class="day-chip">
+                  <div class="day-name">Kam</div>
+                  <div class="day-num">14</div>
+                  <div class="day-mon">Okt</div>
+                </div>
+                <div class="day-chip">
+                  <div class="day-name">Jum</div>
+                  <div class="day-num">15</div>
+                  <div class="day-mon">Okt</div>
+                </div>
+                <div class="day-chip">
+                  <div class="day-name">Sab</div>
+                  <div class="day-num">16</div>
+                  <div class="day-mon">Okt</div>
+                </div>
+              </div>
+
+              <!-- Ringkasan jadwal terpilih (satu baris ringkas) -->
+              <div class="schedule-summary">
+                <i class="fa-regular fa-calendar-check" style="color:var(--gold-primary)"></i>
+                <span class="summary-text">Sab, 12 Okt 2026 &bull; 10:30</span>
+                <span class="summary-tag">HARI INI</span>
+              </div>
+
+              <div style="display:flex; gap:6px; overflow-x:auto;">
+                <div class="time-chip">09:00</div>
+                <div class="time-chip active">10:30</div>
+                <div class="time-chip">12:00</div>
+                <div class="time-chip">14:00</div>
+                <div class="time-chip disabled">15:30</div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="section-title">PROFESSIONAL BARBER</span>
+                <span style="color:var(--gold-primary); font-size:11px; font-weight:700; cursor:pointer;">View All</span>
+              </div>
+              <div class="card-ui" style="position:relative;">
+                <div style="position:absolute; top:0; right:0; background:var(--gold-primary); color:#000; font-size:8px; font-weight:900; padding:4px 8px; border-radius:0 16px 0 10px;">RECOMMENDED</div>
+                <div style="display:flex; gap:12px;">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" style="width:54px; height:54px; border-radius:14px; object-fit:cover;">
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Marco Veratti</div>
+                    <div style="font-size:11px; color:var(--text-gray);">Senior Stylist • 8 years exp.</div>
+                    <div style="font-size:11px; color:var(--gold-primary); margin-top:2px;">★ 4.9 <span style="color:var(--text-gray);">(450+ Home Services)</span></div>
+                  </div>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:12px 0;">
+                <div style="display:flex; justify-content:space-between; font-size:11px;">
+                  <div><span style="color:var(--text-muted); font-size:9px; display:block;">TRANSPORT FEE</span><strong>Rp 25.000</strong></div>
+                  <div style="display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-motorcycle" style="color:var(--gold-primary)"></i> ~15 mins away</div>
+                </div>
+              </div>
+
+              <div class="section-title">SERVICE DETAILS</div>
+              <div class="card-ui">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div><strong>Gentleman Cut</strong><div style="font-size:11px; color:var(--text-gray);">45 Minutes Service</div></div>
+                  <div style="font-weight:800;">Rp 150.000</div>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:10px 0;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div><strong>Pompadour Styling</strong><div style="font-size:11px; color:var(--gold-primary);">AI Recommendation</div></div>
+                  <div style="background:var(--bg-elevated); padding:3px 8px; border-radius:6px; font-size:10px; font-weight:700; color:var(--text-gray);">Included</div>
+                </div>
+              </div>
+
+              <div style="margin-top:auto; padding-top:12px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:9px; color:var(--text-muted); font-weight:700;">TOTAL PAYMENT</div>
+                  <div style="font-size:18px; font-weight:900; color:var(--gold-primary);">Rp 175.000</div>
+                </div>
+                <button class="gold-btn" style="width:auto; padding:12px 20px;" onclick="loadScreen(3)">GO TO CHECKOUT <i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 2: // AI Face Scanner
+          container.innerHTML = `
+            <div class="app-header">
+              <i class="fa-solid fa-arrow-left" onclick="loadScreen(1)"></i>
+              <h3>AI SCANNER</h3>
+              <i class="fa-regular fa-circle-question" style="color:var(--text-gray)"></i>
+            </div>
+            <div class="app-body" style="padding:14px; text-align:center;">
+              <div style="height:260px; background:url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80') center/cover; border-radius:22px; position:relative; display:flex; align-items:flex-end; justify-content:center; padding:16px;">
+                <!-- Viewfinder Corners -->
+                <div style="position:absolute; top:20px; left:20px; width:30px; height:30px; border-top:3px solid var(--gold-primary); border-left:3px solid var(--gold-primary);"></div>
+                <div style="position:absolute; top:20px; right:20px; width:30px; height:30px; border-top:3px solid var(--gold-primary); border-right:3px solid var(--gold-primary);"></div>
+                <div style="position:absolute; bottom:20px; left:20px; width:30px; height:30px; border-bottom:3px solid var(--gold-primary); border-left:3px solid var(--gold-primary);"></div>
+                <div style="position:absolute; bottom:20px; right:20px; width:30px; height:30px; border-bottom:3px solid var(--gold-primary); border-right:3px solid var(--gold-primary);"></div>
+
+                <!-- Scan hint -->
+                <div id="scan-hint" style="display:none; position:absolute; top:16px; left:16px; right:16px; background:rgba(0,0,0,0.7); border:1px solid var(--gold-primary); padding:5px 10px; border-radius:14px; font-size:10px; font-weight:700;">
+                  Tempatkan wajah di dalam bingkai
+                </div>
+
+                <!-- Shape badge -->
+                <div id="shape-badge" style="background:rgba(0,0,0,0.8); border:1px solid var(--success-green); padding:6px 14px; border-radius:20px; font-size:11px; font-weight:800; display:flex; align-items:center; gap:6px;">
+                  <span id="shape-label"><span style="color:var(--success-green);">&#9679;</span> SHAPE: OVAL (94%)</span>
+                </div>
+              </div>
+
+              <!-- Scan button -->
+              <button id="scan-btn" onclick="runFaceScan()" style="margin-top:12px; width:100%; background:var(--bg-elevated); border:1px solid var(--border-color); color:var(--gold-primary); padding:11px; border-radius:12px; font-size:11px; font-weight:800; letter-spacing:0.5px; cursor:pointer;">
+                <i class="fa-solid fa-camera"></i> PINDAI ULANG
+              </button>
+
+              <div style="text-align:left; margin-top:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <h4 style="font-size:14px; font-weight:800;">Recommended Styles</h4>
+                    <p style="font-size:10px; color:var(--text-gray);">Based on your face shape analysis</p>
+                  </div>
+                  <span style="font-size:11px; color:var(--text-muted); font-weight:700;">2/5 Style</span>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:12px; overflow-x:auto;">
+                  <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:10px; min-width:110px;">
+                    <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=300&q=80" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">French Crop</div>
+                    <div style="font-size:9px; color:var(--text-muted);">Minimalist & Textured</div>
+                    <div style="margin-top:6px; background:var(--bg-elevated); color:var(--gold-primary); font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 98%</div>
+                  </div>
+
+                  <div style="background:var(--bg-card); border:2px solid var(--gold-primary); border-radius:14px; padding:10px; min-width:110px;">
+                    <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=300&q=80" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Pompadour ✓</div>
+                    <div style="font-size:9px; color:var(--text-muted);">Classic & Elegant</div>
+                    <div style="margin-top:6px; background:var(--gold-primary); color:#000; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 92%</div>
+                  </div>
+
+                  <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:10px; min-width:110px;">
+                    <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=300&q=80" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Undercut</div>
+                    <div style="font-size:9px; color:var(--text-muted);">Edgy & Sharp</div>
+                    <div style="margin-top:6px; background:var(--bg-elevated); color:var(--gold-primary); font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 85%</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:auto; padding-top:16px;">
+                <button class="gold-btn" onclick="loadScreen(1)">PILIH GAYA INI & CARI BARBER <i class="fa-solid fa-arrow-right"></i></button>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 3: // Checkout & QRIS
+          container.innerHTML = `
+            <div class="app-header">
+              <i class="fa-solid fa-arrow-left" onclick="loadScreen(1)"></i>
+              <h3>Checkout</h3>
+              <div style="width:20px"></div>
+            </div>
+            <div class="app-body">
+              <div class="section-title">ORDER SUMMARY</div>
+              <div class="card-ui">
+                <div style="display:flex; gap:12px;">
+                  <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=120&q=80" style="width:48px; height:48px; border-radius:12px; object-fit:cover;">
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Gentleman Cut & Style</div>
+                    <div style="font-size:11px; color:var(--gold-primary);">Gaya: Pompadour (AI Match)</div>
+                    <div style="font-size:10px; color:var(--text-gray);">Home Service • Marco Veratti</div>
+                  </div>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:12px 0;">
+                <div style="font-size:12px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="display:flex; justify-content:space-between; color:var(--text-gray);"><span>Service Subtotal</span><strong style="color:#fff;">Rp 150.000</strong></div>
+                  <div style="display:flex; justify-content:space-between; color:var(--text-gray);"><span>Transport Fee</span><strong style="color:#fff;">Rp 25.000</strong></div>
+                  <div style="display:flex; justify-content:space-between; color:var(--text-gray);"><span>Platform Fee</span><strong style="color:#fff;">Rp 2.000</strong></div>
+                  <hr style="border:none; border-top:1px solid var(--border-color); margin:6px 0;">
+                  <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800;"><span>Total</span><strong style="color:var(--gold-primary);">Rp 177.000</strong></div>
+                </div>
+              </div>
+
+              <div class="section-title">METODE PEMBAYARAN</div>
+              <div class="pay-option selected" id="pay-qris" onclick="selectPayment('qris')">
+                <div class="pay-radio"></div>
+                <div class="pay-logo"><i class="fa-solid fa-qrcode"></i></div>
+                <div style="flex:1;">
+                  <div class="pay-name">QRIS</div>
+                  <div class="pay-desc">Scan sekali, semua e-wallet & m-banking</div>
+                </div>
+                <i class="fa-solid fa-circle-check" id="check-qris" style="color:var(--gold-primary);"></i>
+              </div>
+
+              <div class="pay-option" id="pay-va" onclick="selectPayment('va')">
+                <div class="pay-radio"></div>
+                <div class="pay-logo"><i class="fa-solid fa-building-columns"></i></div>
+                <div style="flex:1;">
+                  <div class="pay-name">Transfer Bank (VA)</div>
+                  <div class="pay-desc">BCA • BNI • BRI • Mandiri</div>
+                </div>
+                <i class="fa-solid fa-circle-check" id="check-va" style="color:var(--gold-primary); display:none;"></i>
+              </div>
+
+              <div class="pay-option" id="pay-ewallet" onclick="selectPayment('ewallet')">
+                <div class="pay-radio"></div>
+                <div class="pay-logo"><i class="fa-solid fa-wallet"></i></div>
+                <div style="flex:1;">
+                  <div class="pay-name">E-Wallet</div>
+                  <div class="pay-desc">GoPay • OVO • DANA • ShopeePay</div>
+                </div>
+                <i class="fa-solid fa-circle-check" id="check-ewallet" style="color:var(--gold-primary); display:none;"></i>
+              </div>
+
+              <div class="pay-option" id="pay-cash" onclick="selectPayment('cash')">
+                <div class="pay-radio"></div>
+                <div class="pay-logo"><i class="fa-solid fa-money-bill-wave"></i></div>
+                <div style="flex:1;">
+                  <div class="pay-name">Tunai</div>
+                  <div class="pay-desc">Bayar langsung ke barber setelah layanan</div>
+                </div>
+                <i class="fa-solid fa-circle-check" id="check-cash" style="color:var(--gold-primary); display:none;"></i>
+              </div>
+
+              <div class="pay-option" id="pay-cod" onclick="selectPayment('cod')">
+                <div class="pay-radio"></div>
+                <div class="pay-logo"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <div style="flex:1;">
+                  <div class="pay-name">COD</div>
+                  <div class="pay-desc">Buat pesanan tanpa pembayaran online</div>
+                </div>
+                <i class="fa-solid fa-circle-check" id="check-cod" style="color:var(--gold-primary); display:none;"></i>
+              </div>
+
+              <!-- Detail panel per metode -->
+              <div class="card-ui" id="pay-detail">
+                <div class="qr-panel">
+                  <div style="font-size:10px; font-weight:800; color:#111; letter-spacing:0.5px;">QRIS STATIS BLACKSTONE</div>
+                  <div style="width:120px; height:120px; margin:10px auto; border-radius:10px; background:#0D0D11; display:flex; align-items:center; justify-content:center; color:#fff; font-size:64px;">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                  <div style="font-size:11px; color:#333; font-weight:700;">Rp 177.000</div>
+                  <div style="font-size:9px; color:#666; margin-top:4px;">Berlaku 15 menit • Berlaku untuk semua e-wallet</div>
+                </div>
+              </div>
+
+              <button class="gold-btn" id="pay-cta" onclick="confirmPayment()">KONFIRMASI PEMBAYARAN</button>
+            </div>
+          `;
+          break;
+
+        case 5: // Barber Dashboard
+          container.innerHTML = `
+            <div class="app-body" style="padding-top:36px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80" style="width:42px; height:42px; border-radius:12px; object-fit:cover;">
+                  <div>
+                    <div style="font-size:14px; font-weight:800;">Halo, Marco!</div>
+                    <div style="font-size:11px; color:var(--success-green); font-weight:700;">● Senior Stylist • Online</div>
+                  </div>
+                </div>
+                <i class="fa-regular fa-bell" style="font-size:18px;"></i>
+              </div>
+
+              <div class="card-ui" style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:12px; font-weight:800;">Status Kehadiran</div>
+                  <div style="font-size:10px; color:var(--text-gray);">Siap menerima pesanan</div>
+                </div>
+                <i class="fa-solid fa-toggle-on" style="color:var(--success-green); font-size:26px;"></i>
+              </div>
+
+              <div style="background:linear-gradient(135deg, #E5A93C, #F3C76F); border-radius:20px; padding:18px; color:#000;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; letter-spacing:0.8px;">
+                  <span>PENDAPATAN HARI INI</span>
+                  <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div style="font-size:26px; font-weight:900; margin:6px 0;">Rp 845.000</div>
+                <div style="display:flex; gap:24px; font-size:11px; margin-top:10px;">
+                  <div><span style="font-size:9px; color:#444; display:block;">Total Job</span><strong>6 Selesai</strong></div>
+                  <div><span style="font-size:9px; color:#444; display:block;">Rating</span><strong>4.9 / 5.0</strong></div>
+                </div>
+              </div>
+
+              <div class="section-title">PESANAN AKTIF (SEKARANG)</div>
+              <div class="card-ui" style="border-color:var(--gold-primary);">
+                <div style="display:flex; justify-content:space-between;">
+                  <div style="display:flex; gap:10px;">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" style="width:42px; height:42px; border-radius:12px; object-fit:cover;">
+                    <div>
+                      <div style="font-size:13px; font-weight:800;">Siska Amelia</div>
+                      <div style="font-size:11px; color:var(--text-gray);">Gentleman Cut & Beard Trim</div>
+                    </div>
+                  </div>
+                  <span style="background:rgba(229,169,60,0.15); color:var(--gold-primary); font-size:8px; font-weight:900; padding:4px 6px; border-radius:6px; height:fit-content;">HOME SERVICE</span>
+                </div>
+                <div style="font-size:11px; color:var(--text-gray); margin:10px 0;">
+                  <i class="fa-solid fa-location-dot" style="color:var(--gold-primary)"></i> Apartemen Sudirman Tower, 12B • 1.2 km
+                </div>
+                <div style="display:flex; gap:8px;">
+                  <button style="flex:1; background:var(--bg-elevated); border:1px solid var(--border-color); color:#fff; padding:10px; border-radius:10px; font-weight:800; font-size:11px; cursor:pointer;" onclick="loadScreen(6)">DETAIL</button>
+                  <button class="gold-btn" style="flex:1; padding:10px; font-size:11px;" onclick="loadScreen(7)">MULAI NAVIGASI <i class="fa-solid fa-location-arrow"></i></button>
+                </div>
+              </div>
+
+              <div class="bottom-nav" style="margin-top:auto;">
+                <div class="nav-icon active"><i class="fa-solid fa-gauge-high"></i><span>Dash</span></div>
+                <div class="nav-icon" onclick="loadScreen(9)"><i class="fa-regular fa-calendar-days"></i><span>Jadwal</span></div>
+                <div class="nav-center-action" onclick="loadScreen(6)"><i class="fa-solid fa-scissors"></i></div>
+                <div class="nav-icon" onclick="loadScreen(8)"><i class="fa-solid fa-wallet"></i><span>Dompet</span></div>
+                <div class="nav-icon"><i class="fa-solid fa-gear"></i><span>Setelan</span></div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 6: // Detail Pesanan Barber (page 6)
+          container.innerHTML = `
+            <div class="app-header">
+              <i class="fa-solid fa-arrow-left" onclick="loadScreen(5)"></i>
+              <h3>Detail Pesanan - Home Service</h3>
+              <div style="width:20px"></div>
+            </div>
+            <div class="app-body">
+              <div class="card-ui">
+                <div style="display:flex; gap:12px; align-items:center;">
+                  <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" style="width:48px; height:48px; border-radius:14px; object-fit:cover;">
+                  <div>
+                    <div style="font-size:15px; font-weight:800;">Siska Amelia</div>
+                    <div style="font-size:11px; color:var(--gold-primary); font-weight:700;">Premium Member</div>
+                  </div>
+                </div>
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:12px 0;">
+                <div style="font-size:10px; color:var(--text-muted); font-weight:700;">ALAMAT LENGKAP</div>
+                <div style="font-size:12px; margin-top:2px;">Apartemen Sudirman Tower, 12B, Tower A<br>Jl. Jend. Sudirman No. 12, Jakarta Selatan</div>
+                <div style="font-size:10px; color:var(--text-muted); font-weight:700; margin-top:10px;">JARAK TEMPUH</div>
+                <div style="font-size:12px; color:var(--gold-primary); font-weight:700; margin-top:2px;"><i class="fa-solid fa-motorcycle"></i> 1.2 km (Sekitar 8 Menit)</div>
+              </div>
+
+              <div class="section-title">AI STYLE REQUIREMENT</div>
+              <div class="card-ui">
+                <div style="display:flex; justify-content:space-between;">
+                  <strong>Gentleman Cut</strong>
+                  <span style="background:rgba(229,169,60,0.15); color:var(--gold-primary); font-size:9px; font-weight:800; padding:2px 6px; border-radius:4px;">AI MATCH</span>
+                </div>
+                <p style="font-size:11px; color:var(--text-gray); font-style:italic; margin:6px 0;">"Sesuaikan dengan bentuk wajah oval, berikan sedikit tekstur pada bagian atas."</p>
+                <div style="display:flex; gap:6px; margin-top:8px;">
+                  <span style="background:var(--bg-elevated); font-size:9px; padding:3px 8px; border-radius:6px; color:var(--text-gray); font-weight:700;">MEDIUM FADE</span>
+                  <span style="background:var(--bg-elevated); font-size:9px; padding:3px 8px; border-radius:6px; color:var(--text-gray); font-weight:700;">TEXTURED</span>
+                </div>
+              </div>
+
+              <div class="section-title">RINCIAN LAYANAN</div>
+              <div class="card-ui">
+                <div style="display:flex; justify-content:space-between; font-size:12px;"><span>Gentleman Cut (45 Min)</span><strong>Rp 125.000</strong></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;"><span>Beard Trim (20 Min)</span><strong>Rp 50.000</strong></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:6px;"><span>Transport Fee</span><strong>Rp 25.000</strong></div>
+                <hr style="border:none; border-top:1px solid var(--border-color); margin:10px 0;">
+                <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:800;"><span>Total Pendapatan</span><strong style="color:var(--gold-primary);">Rp 200.000</strong></div>
+              </div>
+
+              <button class="gold-btn" onclick="loadScreen(7)">MULAI NAVIGASI <i class="fa-solid fa-location-arrow"></i></button>
+            </div>
+          `;
+          break;
+
+        case 7: // Live Tracking & Navigation (Fase 3 Tugas Ketiga)
+          container.innerHTML = `
+            <div style="flex:1; position:relative; background:#121217; display:flex; flex-direction:column;">
+              <!-- Simulated Dark Google Map -->
+              <div style="flex:1; background:radial-gradient(circle at center, #242432 0%, #101015 100%); position:relative;">
+                <div style="position:absolute; top:20px; left:16px; right:16px; background:rgba(23,23,28,0.95); border:1px solid var(--border-color); border-radius:16px; padding:12px; display:flex; align-items:center; gap:12px;">
+                  <div style="background:var(--bg-elevated); padding:8px 12px; border-radius:10px; text-align:center;">
+                    <div style="font-size:16px; font-weight:900; color:var(--gold-primary);" id="navMin">8</div>
+                    <div style="font-size:8px; font-weight:800; color:var(--text-gray);">MIN</div>
+                  </div>
+                  <div>
+                    <div style="font-size:9px; color:var(--text-muted); font-weight:800;">NEXT TURN</div>
+                    <div style="font-size:12px; font-weight:700;"><span id="navMeters">200</span>m • Turn Right to Jl. Sudirman</div>
+                  </div>
+                </div>
+
+                <!-- Barber Marker -->
+                <div style="position:absolute; top:45%; left:40%; color:var(--gold-primary); font-size:24px; filter:drop-shadow(0 0 10px rgba(229,169,60,0.8));">
+                  <i class="fa-solid fa-motorcycle"></i>
+                </div>
+
+                <!-- Destination Marker -->
+                <div style="position:absolute; top:30%; right:25%; color:#ef4444; font-size:24px;">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div style="position:absolute; top:24%; right:14%; background:var(--gold-primary); color:#000; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px;">
+                  APARTEMEN SUDIRMAN
+                </div>
+              </div>
+
+              <!-- Bottom Sheet -->
+              <div style="background:var(--bg-surface); border-top:1px solid var(--border-color); border-radius:24px 24px 0 0; padding:18px;">
+                <div style="width:36px; height:4px; background:var(--border-color); border-radius:2px; margin:0 auto 14px auto;"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div style="display:flex; gap:10px;">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&q=80" style="width:42px; height:42px; border-radius:12px; object-fit:cover;">
+                    <div>
+                      <div style="font-size:14px; font-weight:800;">Siska Amelia</div>
+                      <div style="font-size:11px; color:var(--text-gray);">Arriving at 14:15 • <span id="navKm">1.2</span> km away</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <div style="width:36px; height:36px; background:var(--bg-elevated); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--gold-primary); cursor:pointer;"><i class="fa-solid fa-comment"></i></div>
+                    <div style="width:36px; height:36px; background:var(--gold-primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#000; cursor:pointer;"><i class="fa-solid fa-phone"></i></div>
+                  </div>
+                </div>
+                <div style="font-size:11px; color:var(--text-gray); margin:12px 0;">
+                  <i class="fa-solid fa-location-dot" style="color:var(--gold-primary)"></i> Apartemen Sudirman Tower, 12B
+                </div>
+
+                <!-- Slider -->
+                <div style="background:var(--bg-elevated); border-radius:14px; padding:6px; display:flex; align-items:center; position:relative; cursor:pointer;" onclick="triggerArrived()">
+                  <div style="width:46px; height:46px; background:var(--gold-primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#000; font-size:20px;">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </div>
+                  <div style="flex:1; text-align:center; font-size:11px; font-weight:800; color:var(--gold-primary); letter-spacing:1px;" id="sliderText">
+                    GESER JIKA SUDAH TIBA &gt;
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 8: // Barber Dompet (page 8)
+          container.innerHTML = `
+            <div class="app-header">
+              <h3>Dompet</h3>
+              <i class="fa-solid fa-clock-rotate-left" style="color:var(--text-gray)"></i>
+            </div>
+            <div class="app-body">
+              <div style="background:linear-gradient(135deg, #E5A93C, #F3C76F); border-radius:20px; padding:18px; color:#000;">
+                <div style="font-size:10px; font-weight:800;">TOTAL PENDAPATAN HARI INI</div>
+                <div style="font-size:28px; font-weight:900; margin:6px 0;">Rp 845.000</div>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                  <button style="flex:1; background:#000; color:#fff; border:none; padding:10px; border-radius:10px; font-weight:800; font-size:11px;">TARIK DANA</button>
+                  <button style="width:40px; background:rgba(0,0,0,0.15); border:none; border-radius:10px; font-size:16px;">+</button>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:10px;">
+                <div class="card-ui" style="flex:1;">
+                  <div style="font-size:9px; color:var(--text-muted); font-weight:700;">BULAN INI</div>
+                  <div style="font-size:15px; font-weight:800; margin-top:4px;">Rp 12.4M</div>
+                  <div style="font-size:10px; color:var(--success-green); font-weight:700;">↑ 12% vs lalu</div>
+                </div>
+                <div class="card-ui" style="flex:1;">
+                  <div style="font-size:9px; color:var(--text-muted); font-weight:700;">TOTAL JOB</div>
+                  <div style="font-size:15px; font-weight:800; margin-top:4px;">142 Selesai</div>
+                  <div style="font-size:10px; color:var(--text-gray);">Target: 150/bln</div>
+                </div>
+              </div>
+
+              <div class="section-title">RIWAYAT JOB (HARI INI) 6 SELESAI</div>
+              <div class="card-ui" style="display:flex; justify-content:space-between; align-items:center;">
+                <div><strong>Ahmad Fauzi</strong><div style="font-size:11px; color:var(--text-gray);">Gentleman Cut • 10:30</div></div>
+                <div style="text-align:right;"><span style="color:var(--success-green); font-weight:800;">+Rp 150.000</span><div style="font-size:9px; color:var(--text-muted);">SELESAI</div></div>
+              </div>
+              <div class="card-ui" style="display:flex; justify-content:space-between; align-items:center;">
+                <div><strong>Rian Pratama</strong><div style="font-size:11px; color:var(--text-gray);">Classic Cut • 12:00</div></div>
+                <div style="text-align:right;"><span style="color:var(--success-green); font-weight:800;">+Rp 120.000</span><div style="font-size:9px; color:var(--text-muted);">SELESAI</div></div>
+              </div>
+              <div class="card-ui" style="display:flex; justify-content:space-between; align-items:center;">
+                <div><strong>Dimas Seto</strong><div style="font-size:11px; color:var(--text-gray);">Full Grooming • 13:45</div></div>
+                <div style="text-align:right;"><span style="color:var(--success-green); font-weight:800;">+Rp 225.000</span><div style="font-size:9px; color:var(--text-muted);">SELESAI</div></div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 9: // Barber Jadwal (page 9)
+          container.innerHTML = `
+            <div class="app-header">
+              <h3>Jadwal</h3>
+              <div style="width:20px"></div>
+            </div>
+            <div class="app-body">
+              <div style="display:flex; gap:8px;">
+                <div style="background:var(--bg-card); padding:8px 12px; border-radius:12px; text-align:center; min-width:50px;">
+                  <div style="font-size:9px; color:var(--text-gray);">MON</div>
+                  <div style="font-size:14px; font-weight:800;">12</div>
+                </div>
+                <div style="background:var(--gold-primary); color:#000; padding:8px 12px; border-radius:12px; text-align:center; min-width:50px;">
+                  <div style="font-size:9px; font-weight:700;">TODAY</div>
+                  <div style="font-size:14px; font-weight:900;">13</div>
+                </div>
+                <div style="background:var(--bg-card); padding:8px 12px; border-radius:12px; text-align:center; min-width:50px;">
+                  <div style="font-size:9px; color:var(--text-gray);">WED</div>
+                  <div style="font-size:14px; font-weight:800;">14</div>
+                </div>
+                <div style="background:var(--bg-card); padding:8px 12px; border-radius:12px; text-align:center; min-width:50px;">
+                  <div style="font-size:9px; color:var(--text-gray);">THU</div>
+                  <div style="font-size:14px; font-weight:800;">15</div>
+                </div>
+                <div style="background:var(--bg-card); padding:8px 12px; border-radius:12px; text-align:center; min-width:50px;">
+                  <div style="font-size:9px; color:var(--text-gray);">FRI</div>
+                  <div style="font-size:14px; font-weight:800;">16</div>
+                </div>
+              </div>
+
+              <div class="card-ui" style="display:flex; align-items:center; gap:12px; border-color:var(--gold-primary);">
+                <span style="font-size:12px; font-weight:800; color:var(--text-gray);">14:00</span>
+                <div style="flex:1;">
+                  <div style="font-size:13px; font-weight:800;">Budi Santoso</div>
+                  <div style="font-size:10px; color:var(--text-gray);">Classic Cut • 14:30 - 15:00</div>
+                </div>
+                <span style="background:var(--bg-elevated); color:var(--gold-primary); font-size:8px; font-weight:900; padding:3px 6px; border-radius:4px;">IN-STORE</span>
+              </div>
+
+              <div style="border:1px dashed var(--border-color); border-radius:14px; padding:12px; text-align:center; font-size:11px; font-weight:800; color:var(--text-gray); cursor:pointer;">
+                15:00 + TAMBAH JADWAL MANUAL
+              </div>
+
+              <div class="card-ui" style="display:flex; align-items:center; gap:12px; border-color:var(--gold-primary);">
+                <span style="font-size:12px; font-weight:800; color:var(--text-gray);">16:00</span>
+                <div style="flex:1;">
+                  <div style="font-size:13px; font-weight:800;">Kevin Wijaya</div>
+                  <div style="font-size:10px; color:var(--text-gray);">Hair Coloring • 16:00 - 17:00</div>
+                </div>
+                <span style="background:rgba(59,130,246,0.2); color:#60a5fa; font-size:8px; font-weight:900; padding:3px 6px; border-radius:4px;">HOME</span>
+              </div>
+
+              <div class="card-ui" style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; gap:12px; font-size:12px;">
+                  <span style="font-weight:800; color:var(--text-gray);">17:00</span>
+                  <span style="color:var(--text-muted);">SLOT TERTUTUP</span>
+                </div>
+                <span style="color:var(--gold-primary); font-size:11px; font-weight:800; cursor:pointer;">BUKA SLOT</span>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 4: // Customer Home — Google Maps (page 4)
+          container.innerHTML = `
+            <div style="flex:1; position:relative; background:#101015;">
+              <!-- Google Maps embed -->
+              <iframe
+                id="gmap-embed"
+                class="gmap-frame"
+                title="Google Maps - Blackstone Sudirman"
+                src="https://www.google.com/maps?q=Sudirman%20Central%20Jakarta&z=15&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                onerror="document.getElementById('gmap-fallback').classList.remove('hidden')">
+              </iframe>
+
+              <!-- Fallback bila embed diblokir / offline -->
+              <div class="map-fallback hidden" id="gmap-fallback">
+                <i class="fa-solid fa-map-location-dot" style="font-size:28px; color:var(--gold-primary);"></i>
+                <div style="font-weight:800; color:var(--text-white); font-size:12px;">Google Maps tidak dapat dimuat</div>
+                <div>Periksa koneksi internet atau buka lewat aplikasi Google Maps.</div>
+                <a href="https://www.google.com/maps/search/?api=1&query=-6.2205,106.822"
+                   target="_blank" rel="noopener"
+                   style="display:inline-block; margin-top:6px; padding:9px 16px; border-radius:10px;
+                          background:var(--gold-primary); color:#000; font-size:10px; font-weight:900;
+                          letter-spacing:0.5px; text-decoration:none;">
+                  <i class="fa-solid fa-diamond-turn-right"></i> BUKA GOOGLE MAPS
+                </a>
+              </div>
+
+              <div class="map-overlay-badge"><i class="fa-solid fa-map"></i> GOOGLE MAPS LIVE</div>
+
+              <!-- Bottom sheet -->
+              <div style="position:absolute; left:0; right:0; bottom:0; background:rgba(23,23,28,0.96); border-top:1px solid var(--border-color); border-radius:20px 20px 0 0; padding:14px;">
+                <div style="width:34px; height:4px; background:var(--border-color); border-radius:2px; margin:0 auto 12px auto;"></div>
+
+                <div style="display:flex; gap:10px; align-items:center;">
+                  <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=100&q=80" style="width:38px; height:38px; border-radius:12px; object-fit:cover;">
+                  <div style="flex:1;">
+                    <div style="font-size:13px; font-weight:800;">Siska Amelia</div>
+                    <div style="font-size:10px; color:var(--text-gray);">Berlangsung &bull; 1.2 km lagi</div>
+                  </div>
+                  <div style="background:var(--success-green); color:#000; font-size:9px; font-weight:900; padding:5px 8px; border-radius:6px;">
+                    <i class="fa-solid fa-location-crosshairs"></i> LIVE
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-top:12px;">
+                  <div class="map-cat active">Home Service</div>
+                  <div class="map-cat">In Store</div>
+                </div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 10: // Login & Database Error Handling (perbaikan)
+          container.innerHTML = `
+            <div style="flex:1; display:flex; flex-direction:column; padding:36px 20px 20px 20px; overflow-y:auto;">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:44px; height:44px; background:var(--gold-primary); border-radius:14px; display:flex; align-items:center; justify-content:center; color:#000; font-size:19px;">
+                  <i class="fa-solid fa-scissors"></i>
+                </div>
+                <div>
+                  <div style="font-size:15px; font-weight:900; letter-spacing:1px;">BLACKSTONE</div>
+                  <div style="font-size:8px; font-weight:800; color:var(--gold-primary); letter-spacing:1.2px;">D2C ON-DEMAND GROOMING</div>
+                </div>
+              </div>
+
+              <div style="display:flex; gap:4px; margin-top:22px; padding:4px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px;">
+                <div class="role-tab active" id="role-customer" onclick="switchLoginRole('customer')">Pelanggan</div>
+                <div class="role-tab" id="role-barber" onclick="switchLoginRole('barber')">Mitra Barber</div>
+              </div>
+
+              <div style="margin-top:18px; font-size:10px; font-weight:700; color:var(--text-gray);">NOMOR HANDPHONE</div>
+              <input id="login-phone" class="login-field" style="margin-top:6px;" placeholder="0811 9876 543" inputmode="tel" />
+
+              <div style="margin-top:14px; font-size:10px; font-weight:700; color:var(--text-gray);">KATA SANDI</div>
+              <input id="login-pass" class="login-field" style="margin-top:6px;" type="password" placeholder="Minimal 6 karakter" />
+
+              <div id="login-error" class="login-alert" style="margin-top:14px;">
+                <i class="fa-solid fa-circle-exclamation" style="margin-top:1px;"></i>
+                <span id="login-error-text">Nomor handphone atau kata sandi salah.</span>
+              </div>
+
+              <div id="login-ok" class="login-ok" style="margin-top:14px;">
+                <i class="fa-solid fa-circle-check" style="margin-top:1px;"></i>
+                <span>Login berhasil. Nomor HP dinormalisasi otomatis ke format +62xxx.</span>
+              </div>
+
+              <button class="gold-btn" style="margin-top:16px;" onclick="doLoginShowcase()">MASUK</button>
+
+              <div style="margin-top:16px; padding:12px; background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <i class="fa-solid fa-circle-info" style="color:var(--gold-primary); font-size:12px;"></i>
+                  <span style="font-size:10px; font-weight:800;">Akun demo</span>
+                </div>
+                <div style="font-size:9px; color:var(--text-gray); margin-top:8px; line-height:1.7;">
+                  Pelanggan: +628123456789<br>
+                  Barber: +628119876543<br>
+                  Kata sandi: Blackstone123
+                </div>
+                <div style="margin-top:8px; font-size:9px; color:var(--gold-primary); cursor:pointer; font-weight:800;" onclick="fillDemoAccount()">
+                  ISI OTOMATIS AKUN DEMO
+                </div>
+              </div>
+
+              <div style="margin-top:auto; padding-top:16px; display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="wallet-chip">+62 / 08 normalisasi</span>
+                <span class="wallet-chip">BCrypt repaired</span>
+                <span class="wallet-chip">HTTP 503 clear</span>
+              </div>
+            </div>
+          `;
+          break;
+      }
+    }
+
+    // 10-Second GPS Ping Simulator (Fase 3 Tugas Ketiga)
+    function runPingSimulation() {
+      if (gpsInterval) {
+        clearInterval(gpsInterval);
+        gpsInterval = null;
+        log("[GPS TRACKING] Live 10s ping simulator stopped.");
+        return;
+      }
+
+      loadScreen(7);
+      log("[GPS TRACKING] Barber pressed 'Mulai Navigasi' -> Tracking started.");
+      log("[BACKEND] POST /api/tracking/order/1/start-nav -> Status: ON_THE_WAY");
+
+      gpsInterval = setInterval(() => {
+        pingCount++;
+        const lat = (-6.215000 - (pingCount * 0.0011)).toFixed(6);
+        const lng = (106.820000 + (pingCount * 0.0004)).toFixed(6);
+        const remainingKm = Math.max(0.1, (1.2 - (pingCount * 0.25))).toFixed(1);
+        const remainingMin = Math.max(1, Math.round(remainingKm * 6.5));
+
+        log(`[GPS 10s PING #${pingCount}] Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | Dynamic ETA: ${remainingMin} Min`);
+
+        const minEl = document.getElementById('navMin');
+        const kmEl = document.getElementById('navKm');
+        const metersEl = document.getElementById('navMeters');
+        if (minEl) minEl.innerText = remainingMin;
+        if (kmEl) kmEl.innerText = remainingKm;
+        if (metersEl) metersEl.innerText = Math.round(remainingKm * 300);
+
+        if (remainingKm <= 0.1) {
+          clearInterval(gpsInterval);
+          gpsInterval = null;
+          log("[GPS TRACKING] Barber reached radius < 50m of Apartemen Sudirman Tower!");
+          const slider = document.getElementById('sliderText');
+          if (slider) slider.innerHTML = "BARBER SUDAH TIBA!";
+        }
+      }, 3000); // 3s accelerated simulation of 10s
+    }
+
+    function triggerArrived() {
+      if (gpsInterval) clearInterval(gpsInterval);
+      log("[BARBER ACTION] Geser jika sudah tiba triggered!");
+      log("[BACKEND] Order #ORD-20261012-001 updated to ARRIVED.");
+      alert("Status berhasil diperbarui! Barber telah tiba di Apartemen Sudirman Tower.");
+    }
+
+    function testCreateOrderApi() {
+      log("[API CALL] POST /api/orders/create");
+      log(`Payload: { customerId: 2, barberId: 1, serviceType: 'HOME_SERVICE', serviceSubtotal: 150000, transportFee: 25000, platformFee: 2000, total: 177000 }`);
+      setTimeout(() => {
+        log("[API RESPONSE 201 CREATED] OrderCode: 'ORD-20261012-001' | QRIS URL generated | Slot 10:30 Locked.");
+      }, 400);
+    }
+
+    function testGetBarberScheduleApi() {
+      log("[API CALL] GET /api/barbers/1/schedule?date=2026-10-12");
+      setTimeout(() => {
+        log("[API RESPONSE 200 OK] Available slots: ['09:00', '10:30', '12:00'] | Booked slots: ['14:00']");
+      }, 300);
+    }
+
+    function testMidtransWebhook() {
+      log("[WEBHOOK] Midtrans Notification received: order_id: 'ORD-20261012-001', transaction_status: 'settlement'");
+      setTimeout(() => {
+        log("[DATABASE] MySQL updated orders SET payment_status='PAID', order_status='BARBER_ASSIGNED'");
+        log("[FCM PUSH] Notification dispatched to Marco Veratti (Barber): 'Pesanan Baru Masuk dari Siska Amelia!'");
+      }, 400);
+    }
+
+    function testAiVision() {
+      log("[AI VISION] Uploading camera image to Python FastAPI /api/ai/scan-face");
+      setTimeout(() => {
+        log("[AI VISION RESULT] Face shape: 'OVAL' (Confidence: 0.94) | 1. French Crop (98%) 2. Pompadour (92%) 3. Undercut (85%)");
+      }, 500);
+    }
+
+    // ==========================================================
+    // PAYMENT METHOD SELECTOR (Checkout - Layar 3)
+    // ==========================================================
+    const PAYMENT_METHODS = {
+      qris: {
+        code: 'QRIS',
+        label: 'QRIS',
+        cta: 'KONFIRMASI PEMBAYARAN',
+        detail: `<div class="qr-panel">
+                  <div style="font-size:10px; font-weight:800; color:#111; letter-spacing:0.5px;">QRIS STATIS BLACKSTONE</div>
+                  <div style="width:120px; height:120px; margin:10px auto; border-radius:10px; background:#0D0D11; display:flex; align-items:center; justify-content:center; color:#fff; font-size:64px;">
+                    <i class="fa-solid fa-qrcode"></i>
+                  </div>
+                  <div style="font-size:11px; color:#333; font-weight:700;">Rp 177.000</div>
+                  <div style="font-size:9px; color:#666; margin-top:4px;">Berlaku 15 menit &bull; semua e-wallet</div>
+                </div>`,
+      },
+      va: {
+        code: 'BANK_TRANSFER_VA',
+        label: 'Transfer Bank',
+        cta: 'BUAT PESANAN & BAYAR',
+        detail: `<div class="card-ui" style="background:var(--bg-elevated);">
+                  <div style="font-size:9px; font-weight:800; color:var(--text-muted);">PILIH BANK</div>
+                  <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                    <span class="bank-chip selected">BCA</span>
+                    <span class="bank-chip">BNI</span>
+                    <span class="bank-chip">BRI</span>
+                    <span class="bank-chip">Mandiri</span>
+                  </div>
+                  <div style="margin-top:12px; padding:10px; border-radius:10px; background:var(--bg-card); display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <div style="font-size:9px; color:var(--text-muted); font-weight:700;">VIRTUAL ACCOUNT NUMBER</div>
+                      <div style="font-size:14px; font-weight:900; letter-spacing:1px;">8808 1234 5678</div>
+                    </div>
+                    <i class="fa-solid fa-copy" style="color:var(--gold-primary);"></i>
+                  </div>
+                  <div style="font-size:10px; color:var(--text-gray); margin-top:8px;">Bayar lewat mobile banking, lalu konfirmasi otomatis via webhook Midtrans.</div>
+                </div>`,
+      },
+      ewallet: {
+        code: 'EWALLET',
+        label: 'E-Wallet',
+        cta: 'LANJUTKAN PEMBAYARAN',
+        detail: `<div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <span class="wallet-chip">GoPay</span>
+                  <span class="wallet-chip">OVO</span>
+                  <span class="wallet-chip">DANA</span>
+                  <span class="wallet-chip">ShopeePay</span>
+                  <span class="wallet-chip">LinkAja</span>
+                </div>
+                <div style="font-size:10px; color:var(--text-gray); margin-top:10px;">Pilih aplikasi e-wallet, lalu selesaikan pembayaran di halaman Midtrans.</div>`,
+      },
+      cash: {
+        code: 'CASH',
+        label: 'Tunai',
+        cta: 'BUAT PESANAN',
+        detail: `<div class="card-ui" style="background:var(--bg-elevated); display:flex; gap:12px; align-items:flex-start;">
+                  <i class="fa-solid fa-circle-info" style="color:var(--gold-primary); margin-top:2px;"></i>
+                  <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
+                    Pesanan langsung diteruskan ke barber tanpa pembayaran online.
+                    Bayar tunai setelah haircut, lalu barber mengonfirmasi penerimaan di aplikasi.
+                  </div>
+                </div>`,
+      },
+      cod: {
+        code: 'COD',
+        label: 'COD',
+        cta: 'BUAT PESANAN COD',
+        detail: `<div class="card-ui" style="background:var(--bg-elevated); display:flex; gap:12px; align-items:flex-start;">
+                  <i class="fa-solid fa-shield-halved" style="color:var(--gold-primary); margin-top:2px;"></i>
+                  <div style="font-size:11px; color:var(--text-secondary); line-height:1.5;">
+                    Cash on Delivery untuk pesanan yang sudah dikonfirmasi.
+                    Status pesanan langsung <strong style="color:var(--gold-primary);">BARBER_ASSIGNED</strong> tanpa menunggu pembayaran.
+                  </div>
+                </div>`,
+      },
+    };
+
+    let selectedPaymentKey = 'qris';
+
+    function selectPayment(key) {
+      if (!PAYMENT_METHODS[key]) return;
+      selectedPaymentKey = key;
+
+      Object.keys(PAYMENT_METHODS).forEach((methodKey) => {
+        const row = document.getElementById(`pay-${methodKey}`);
+        const check = document.getElementById(`check-${methodKey}`);
+        const selected = methodKey === key;
+        if (row) row.classList.toggle('selected', selected);
+        if (check) check.style.display = selected ? 'inline-block' : 'none';
+      });
+
+      const detail = document.getElementById('pay-detail');
+      const cta = document.getElementById('pay-cta');
+      if (detail) detail.innerHTML = PAYMENT_METHODS[key].detail;
+      if (cta) cta.innerHTML = PAYMENT_METHODS[key].cta;
+
+      log(`[CHECKOUT] Metode pembayaran dipilih: ${PAYMENT_METHODS[key].label} (${PAYMENT_METHODS[key].code})`);
+    }
+
+    function confirmPayment() {
+      const method = PAYMENT_METHODS[selectedPaymentKey];
+      log(`[API CALL] POST /api/orders/create | paymentMethod: '${method.code}'`);
+      setTimeout(() => {
+        if (selectedPaymentKey === 'cash' || selectedPaymentKey === 'cod') {
+          log(`[API RESPONSE 201 CREATED] Order 'BS-DEMO-0001' | order_status: BARBER_ASSIGNED | payment_status: UNPAID`);
+          log('[FCM PUSH] Notifikasi ke barber: "Pesanan COD masuk dari Siska Amelia"');
+        } else {
+          log(`[API RESPONSE 201 CREATED] Order 'BS-DEMO-0001' | paymentUrl (${method.code}) generated | Slot 10:30 dikunci`);
+          log(`[MIDTRANS] SNAP transaction dibuat untuk ${method.label} — nominal Rp 177.000`);
+        }
+      }, 400);
+      loadScreen(7);
+    }
+
+    // ==========================================================
+    // AI FACE SCANNER (Layar 2)
+    // ==========================================================
+    let isScanningFace = false;
+
+    function runFaceScan() {
+      if (isScanningFace) return;
+      isScanningFace = true;
+
+      const badge = document.getElementById('shape-badge');
+      const label = document.getElementById('shape-label');
+      const button = document.getElementById('scan-btn');
+      const hint = document.getElementById('scan-hint');
+
+      if (button) button.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> MEMINDAI...';
+      if (badge) badge.style.borderColor = 'var(--gold-primary)';
+      if (label) label.innerHTML = '<span style="color:var(--gold-primary);">MEMINDAI WAJAH...</span>';
+      if (hint) hint.style.display = 'block';
+      log('[AI VISION] POST /api/ai/scan-face | mengirim frame kamera ke FastAPI (port 5000)');
+
+      setTimeout(() => {
+        isScanningFace = false;
+        if (button) button.innerHTML = '<i class="fa-solid fa-camera"></i> PINDAI ULANG';
+        if (badge) badge.style.borderColor = 'var(--success-green)';
+        if (label) label.innerHTML = '<span style="color:var(--success-green);">&#9679;</span> SHAPE: OVAL (94%)';
+        if (hint) hint.style.display = 'none';
+        log("[AI VISION RESULT] Face shape: 'OVAL' (Confidence: 0.94) | Rekomendasi: French Crop 98%, Pompadour 92%, Undercut 85%");
+      }, 1200);
+    }
+
+    // ==========================================================
+    // LOGIN SHOWCASE — normalisasi nomor HP & pesan error (Layar 10)
+    // ==========================================================
+    let loginRole = 'customer';
+
+    function switchLoginRole(role) {
+      loginRole = role;
+      document.getElementById('role-customer').classList.toggle('active', role === 'customer');
+      document.getElementById('role-barber').classList.toggle('active', role === 'barber');
+      log(`[AUTH] Form login dialihkan ke peran: ${role === 'barber' ? 'BARBER' : 'CUSTOMER'}`);
+    }
+
+    function fillDemoAccount() {
+      const phone = document.getElementById('login-phone');
+      const pass = document.getElementById('login-pass');
+      if (!phone || !pass) return;
+      phone.value = loginRole === 'barber' ? '+628119876543' : '+628123456789';
+      pass.value = 'Blackstone123';
+      log('[AUTH] Akun demo diisi otomatis. Tekan tombol MASUK untuk mencoba.');
+    }
+
+    function showLoginState(state, message) {
+      const errorBox = document.getElementById('login-error');
+      const okBox = document.getElementById('login-ok');
+      if (errorBox) errorBox.classList.toggle('show', state === 'error');
+      if (okBox) okBox.classList.toggle('show', state === 'ok');
+      if (state === 'error' && message) {
+        const text = document.getElementById('login-error-text');
+        if (text) text.textContent = message;
+      }
+    }
+
+    function doLoginShowcase() {
+      const phone = (document.getElementById('login-phone')?.value || '').trim();
+      const pass = document.getElementById('login-pass')?.value || '';
+
+      if (phone.replace(/[^0-9+]/g, '').length < 9) {
+        showLoginState('error', 'Nomor handphone terlalu pendek. Minimal 9 digit.');
+        log('[AUTH VALIDATION] Ditolak: nomor handphone tidak valid.');
+        return;
+      }
+      if (pass.length < 6) {
+        showLoginState('error', 'Kata sandi minimal 6 karakter.');
+        log('[AUTH VALIDATION] Ditolak: kata sandi terlalu pendek.');
+        return;
+      }
+
+      const normalized = normalizePhoneShowcase(phone);
+      log(`[API CALL] POST /api/auth/login | phoneNumber: '${phone}' -> '${normalized}' | role: '${loginRole.toUpperCase()}'`);
+
+      setTimeout(() => {
+        const demoPhone = loginRole === 'barber' ? '+628119876543' : '+628123456789';
+        if (normalized === demoPhone && pass === 'Blackstone123') {
+          showLoginState('ok');
+          log(`[API RESPONSE 200 OK] Login berhasil | userId: ${loginRole === 'barber' ? 1 : 2} | token: eyJhbGciOi... (12 jam)`);
+          log('[DATABASE] users.password_hash diverifikasi dengan BCryptPasswordEncoder(12).');
+          return;
+        }
+        if (normalized === demoPhone) {
+          showLoginState('error', 'Nomor handphone atau kata sandi salah.');
+          log('[API RESPONSE 401 UNAUTHORIZED] Password hash tidak cocok.');
+          return;
+        }
+        showLoginState('error', 'Nomor handphone tidak terdaftar. Periksa kembali nomor Anda.');
+        log('[API RESPONSE 401 UNAUTHORIZED] users.phone_number tidak ditemukan.');
+      }, 500);
+    }
+
+    function normalizePhoneShowcase(raw) {
+      let digits = raw.replace(/[^0-9]/g, '');
+      while (digits.length > 1 && digits.startsWith('0')) {
+        digits = digits.slice(1);
+      }
+      if (digits.startsWith('62')) return '+' + digits;
+      if (digits.startsWith('8')) return '+62' + digits;
+      return digits;
+    }
+
+    // Initial Screen Load
+    loadScreen(1);
+  </script>
+</body>
+</html>

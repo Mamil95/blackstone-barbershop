@@ -1,0 +1,49 @@
+# Environments & secrets
+.env
+.env.production
+*.pem
+*.jks
+*.keystore
+
+# Python
+.venv/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Java / Maven
+target/
+**/target/
+hs_err_pid*.log
+replay_pid*.log
+
+# Flutter / Dart / Android / Gradle
+build/
+**/build/
+.dart_tool/
+**/.dart_tool/
+.gradle/
+**/.gradle/
+flutter_app/.flutter-plugins
+flutter_app/.flutter-plugins-dependencies
+*.apk
+*.aab
+*.so
+*.dex
+
+# Node / Lighthouse
+node_modules/
+**/node_modules/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+build/
+**/build/
+.dart_tool/
+**/node_modules/
+**/target/
+*.apk
+*.so

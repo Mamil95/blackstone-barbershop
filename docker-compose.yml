@@ -1,0 +1,76 @@
+services:
+  blackstone-mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: blackstone_db
+      MYSQL_USER: blackstone
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/1_schema.sql:ro
+      - ./database/seed_data.sql:/docker-entrypoint-initdb.d/2_seed_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - blackstone-net
+
+  blackstone-ai:
+    build:
+      context: ./backend_ai
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      # Otomatis memakai JWT_SECRET yang sama dengan backend Spring Boot.
+      # Minimal 32 karakter, jika tidak service AI menolak semua request dengan 401.
+      AI_JWT_SECRET: ${AI_JWT_SECRET:-${JWT_SECRET}}
+      AI_CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:5050,http://localhost:8080,http://localhost:8081,http://127.0.0.1:3001,http://127.0.0.1:8081}
+    depends_on:
+      blackstone-core-api:
+        condition: service_started
+    networks:
+      - blackstone-net
+
+  blackstone-core-api:
+    build:
+      context: ./backend_spring
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://blackstone-mysql:3306/blackstone_db?useSSL=false&serverTimezone=Asia/Jakarta
+      DB_USERNAME: blackstone
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env to a random value of 32+ characters}
+      BOOTSTRAP_ADMIN_PHONE: ${BOOTSTRAP_ADMIN_PHONE:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_NAME: ${BOOTSTRAP_ADMIN_NAME:-Blackstone Admin}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+      MIDTRANS_IS_PRODUCTION: ${MIDTRANS_IS_PRODUCTION:-false}
+      APP_AUTH_DEMO_MODE: ${APP_AUTH_DEMO_MODE:-false}
+      APP_AUTH_DEMO_PASSWORD: ${APP_AUTH_DEMO_PASSWORD:-Blackstone123}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:5050,http://localhost:8080,http://localhost:8081,http://127.0.0.1:3001,http://127.0.0.1:8081}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      JPA_DDL_AUTO: ${JPA_DDL_AUTO:-validate}
+    depends_on:
+      blackstone-mysql:
+        condition: service_healthy
+    networks:
+      - blackstone-net
+
+volumes:
+  mysql_data:
+
+networks:
+  blackstone-net:
+    driver: bridge
