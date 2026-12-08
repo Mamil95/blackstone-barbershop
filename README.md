@@ -213,4 +213,65 @@ flutter run
 *Catatan: Tombol "Pelanggan / Barber Partner" di bagian atas aplikasi memungkinkan Anda beralih instan antara Customer App dan Barber Partner App tanpa perlu login ulang.*
 
 ### 4. Menjalankan Interactive Web Showcase Simulator
-Buka file [web_showcase/index.html](file:///c:/Users/Lenovo/Downloads/Blackstone_Babershop/web_showcase/index.html) di browser Google Chrome / Edge untuk langsung menguji kesembilan layar mockup, menjalankan simulasi 10-second GPS ping, pengujian CreateOrder, dan Midtrans Webhook.
+Buka file [web_showcase/index.html](web_showcase/index.html) di browser Google Chrome / Edge, atau jalankan server statis teroptimasi (Gzip + Cache-Control):
+```bash
+python web_showcase/server.py
+```
+
+---
+
+## ⚡ Laporan Optimasi Sistem Terintegrasi (Kelompok 12)
+
+- **Mata Kuliah**: Teknologi Sistem Terintegrasi
+- **Kelompok**: Kelompok 12
+  - **Tio Restu Pambudi** (Coord)
+  - **Shofwan Syamil Asysyauqy** (Member)
+- **Branch Git**:
+  - `baseline` — Kondisi proyek awal sebelum optimasi
+  - `optimized` — Kondisi proyek setelah optimasi penuh beserta hasil uji dan laporan
+
+### Ringkasan Tindakan Optimasi
+1. **Spring Boot Core API (`backend_spring`)**:
+   - Pre-compute `SecretKeySpec` dan `ThreadLocal<Mac>` pada `JwtService` serta ganti regex role dengan `Set.of(...)`.
+   - Tambahkan in-memory TTL auth cache (30 detik) pada `JwtAuthenticationFilter` untuk mengeliminasi query `users` di setiap request.
+   - Optimalkan `AuthController` menggunakan query tunggal `findFirstByPhoneNumberIn` dan `BCryptPasswordEncoder(10)`.
+   - Gunakan `@EntityGraph` pada `OrderRepository` & `BarberRepository` (eliminasi N+1 lazy queries), `saveAll()` batching dan TTL cache 60 detik pada `BarberScheduleService`, serta `latestEtaCache` pada `TrackingService`.
+   - Aktifkan kompresi HTTP Gzip, tuning HikariCP (`max=30`, `min-idle=10`), Tomcat thread pool (`max=200`), dan Hibernate JDBC batching (`batch_size=25`) di `application.properties`.
+2. **Database & Reverse Proxy (`database/schema.sql`, `Caddyfile`)**:
+   - Tambahkan composite index `idx_orders_barber_status_created` & `idx_orders_customer_status_created` pada tabel `orders`.
+   - Aktifkan `encode zstd gzip` di `Caddyfile`.
+3. **AI Vision Engine (`backend_ai`)**:
+   - Validasi dan decode gambar dalam 1 pass di threadpool (`run_in_threadpool`) agar event loop FastAPI tidak terblokir.
+   - Tambahkan `GZipMiddleware`, token verification TTL cache di `security.py`, dan konfigurasi `--workers 4` di `backend_ai/Dockerfile`.
+4. **Web Showcase (`web_showcase`)**:
+   - Hilangkan render-blocking FontAwesome CDN (98 KiB) dengan inline SVG symbol sprite, muat Google Fonts non-blocking (`preload`), minifikasi CSS, tambah `alt`/dimensi/WebP pada gambar, perbaiki kontras WCAG AA & landmark semantik (`<main>`, `<nav>`, `<button>`), tambahkan `meta description` & `robots.txt`, serta server Gzip (`web_showcase/server.py`).
+
+### Ringkasan Hasil Pengujian (Sebelum vs Sesudah)
+
+#### Google Lighthouse 13.7.0 (`web_showcase`)
+| Kategori / Metrik | Baseline | Optimized | Perubahan |
+|---|---:|---:|---:|
+| Performance | 93 | **95** | +2 pts |
+| Accessibility | 75 | **100** | +25 pts |
+| Best Practices | 100 | **100** | Optimal |
+| SEO | 75 | **100** | +25 pts |
+| First Contentful Paint (FCP) | 2.6 s | **0.8 s** | **-69.2%** |
+| Largest Contentful Paint (LCP) | 2.6 s | **0.8 s** | **-69.2%** |
+| Speed Index | 2.7 s | **1.5 s** | **-44.4%** |
+| Time to Interactive (TTI) | 2.6 s | **1.2 s** | **-53.8%** |
+
+#### Grafana k6 Load Test v2.4.0 (50 VUs, 40s — Spring Boot + FastAPI AI)
+| Metrik | Baseline | Optimized | Peningkatan |
+|---|---:|---:|---:|
+| Total Requests | 4,274 | **9,141** | **+113.9%** |
+| Throughput (`http_reqs`) | 103.10 req/s | **224.12 req/s** | **+117.4%** |
+| Error Rate (`http_req_failed`) | 0.04% (2 fails) | **0.00% (0 fails)** | **-100%** |
+| HTTP Avg Latency | 233.64 ms | **96.79 ms** | **-58.6%** |
+| HTTP p(95) Latency | 867.37 ms | **381.66 ms** | **-56.0%** |
+| Auth Login Avg | 3.41 s | **506.08 ms** | **-85.2%** |
+| AI Face Scan Avg | 226.77 ms | **116.80 ms** | **-48.5%** |
+
+### Artefak Laporan & Hasil Uji
+- Laporan PDF Lengkap: [reports/Laporan_Optimasi_Kelompok_12.pdf](reports/Laporan_Optimasi_Kelompok_12.pdf)
+- Laporan Lighthouse: [reports/lighthouse/lighthouse-baseline.html](reports/lighthouse/lighthouse-baseline.html) & [reports/lighthouse/lighthouse-optimized.html](reports/lighthouse/lighthouse-optimized.html)
+- Keluaran Load Test k6: [reports/k6/k6-baseline-output.txt](reports/k6/k6-baseline-output.txt), [reports/k6/k6-optimized-output.txt](reports/k6/k6-optimized-output.txt), dan skrip [reports/k6/k6_loadtest.js](reports/k6/k6_loadtest.js)

@@ -104,13 +104,14 @@ public class AuthController {
     }
 
     private User findUserByPhoneNumber(String rawPhoneNumber) {
-        for (String candidate : PhoneNumberNormalizer.lookupCandidates(rawPhoneNumber)) {
-            Optional<User> found = userRepository.findByPhoneNumber(candidate);
-            if (found.isPresent()) {
-                return found.get();
-            }
+        String[] candidates = PhoneNumberNormalizer.lookupCandidates(rawPhoneNumber);
+        if (candidates.length == 0) {
+            return null;
         }
-        return null;
+        if (candidates.length == 1) {
+            return userRepository.findByPhoneNumber(candidates[0]).orElse(null);
+        }
+        return userRepository.findFirstByPhoneNumberIn(java.util.Arrays.asList(candidates)).orElse(null);
     }
 
     private boolean isUnseededDemoAccount(User user) {

@@ -16,12 +16,26 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private static final long AUTH_CACHE_TTL_MS = 30_000L;
+    private static final int MAX_AUTH_CACHE_SIZE = 10_000;
+
+    private record CachedAuthState(boolean active, String role, long expiresAtMs) {}
+
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final ConcurrentHashMap<Long, CachedAuthState> authCache = new ConcurrentHashMap<>();
+
+    public void evictUserCache(Long userId) {
+        if (userId != null) {
+            authCache.remove(userId);
+        }
+    }
 
     @Override
     protected void doFilterInternal(
@@ -32,11 +46,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authorization = request.getHeader("Authorization");
         if (authorization != null && authorization.startsWith("Bearer ")) {
             jwtService.verifyToken(authorization.substring(7))
-                    .flatMap(tokenUser -> userRepository.findById(Objects.requireNonNull(tokenUser.id()))
-                            .filter(user -> Boolean.TRUE.equals(user.getIsActive()))
-                            .filter(user -> user.getRole().name().equals(tokenUser.role())))
-                    .ifPresent(user -> {
-                        var principal = new AuthenticatedUser(user.getId(), user.getRole().name());
+                    .flatMap(this::resolveActivePrincipal)
+                    .ifPresent(principal -> {
                         var authentication = new UsernamePasswordAuthenticationToken(
                                 principal,
                                 null,
@@ -46,5 +57,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     });
         }
         filterChain.doFilter(request, response);
+    }
+
+    private Optional<AuthenticatedUser> resolveActivePrincipal(AuthenticatedUser tokenUser) {
+        long now = System.currentTimeMillis();
+        CachedAuthState cached = authCache.get(tokenUser.id());
+        if (cached != null && cached.expiresAtMs() > now) {
+            if (cached.active() && cached.role().equals(tokenUser.role())) {
+                return Optional.of(tokenUser);
+            }
+            return Optional.empty();
+        }
+
+        return userRepository.findById(Objects.requireNonNull(tokenUser.id()))
+                .map(user -> {
+                    boolean active = Boolean.TRUE.equals(user.getIsActive());
+                    String role = user.getRole().name();
+                    if (authCache.size() >= MAX_AUTH_CACHE_SIZE) {
+                        authCache.clear();
+                    }
+                    authCache.put(user.getId(), new CachedAuthState(active, role, now + AUTH_CACHE_TTL_MS));
+                    return (active && role.equals(tokenUser.role())) ? tokenUser : null;
+                });
     }
 }

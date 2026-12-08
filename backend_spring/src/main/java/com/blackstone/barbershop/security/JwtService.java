@@ -17,23 +17,38 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class JwtService {
     private static final String ALGORITHM = "HmacSHA256";
     private static final long TOKEN_LIFETIME_SECONDS = 60 * 60 * 12;
+    private static final Set<String> VALID_ROLES = Set.of("ROLE_CUSTOMER", "ROLE_BARBER", "ROLE_ADMIN");
 
     private final ObjectMapper objectMapper;
 
     @Value("${app.jwt.secret:}")
     private String secret;
 
+    private SecretKeySpec signingKey;
+    private ThreadLocal<Mac> threadLocalMac;
+
     @PostConstruct
     void validateConfiguration() {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalStateException("JWT_SECRET must contain at least 32 characters.");
         }
+        signingKey = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), ALGORITHM);
+        threadLocalMac = ThreadLocal.withInitial(() -> {
+            try {
+                Mac mac = Mac.getInstance(ALGORITHM);
+                mac.init(signingKey);
+                return mac;
+            } catch (java.security.GeneralSecurityException ex) {
+                throw new IllegalStateException("Unable to initialize HmacSHA256.", ex);
+            }
+        });
     }
 
     public String issueToken(User user) {
@@ -80,7 +95,7 @@ public class JwtService {
 
             Long userId = Long.valueOf((String) payload.get("sub"));
             String role = (String) payload.get("role");
-            if (!role.matches("ROLE_(CUSTOMER|BARBER|ADMIN)")) {
+            if (role == null || !VALID_ROLES.contains(role)) {
                 return Optional.empty();
             }
             return Optional.of(new AuthenticatedUser(userId, role));
@@ -90,13 +105,7 @@ public class JwtService {
     }
 
     private byte[] sign(String value) {
-        try {
-            Mac mac = Mac.getInstance(ALGORITHM);
-            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), ALGORITHM));
-            return mac.doFinal(value.getBytes(StandardCharsets.US_ASCII));
-        } catch (java.security.GeneralSecurityException ex) {
-            throw new IllegalStateException("Unable to sign access token.", ex);
-        }
+        return threadLocalMac.get().doFinal(value.getBytes(StandardCharsets.US_ASCII));
     }
 
     private String encode(byte[] value) {

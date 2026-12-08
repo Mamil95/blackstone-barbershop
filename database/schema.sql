@@ -143,7 +143,9 @@ CREATE TABLE `orders` (
     FOREIGN KEY (`customer_id`) REFERENCES `users`(`id`),
     FOREIGN KEY (`barber_id`) REFERENCES `barbers`(`id`),
     INDEX `idx_order_status` (`order_status`),
-    INDEX `idx_order_date` (`booking_date`)
+    INDEX `idx_order_date` (`booking_date`),
+    INDEX `idx_orders_barber_status_created` (`barber_id`, `order_status`, `created_at`),
+    INDEX `idx_orders_customer_status_created` (`customer_id`, `order_status`, `created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 6. ORDER ITEMS (Rincian Layanan per Pesanan)

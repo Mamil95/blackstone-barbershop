@@ -18,6 +18,9 @@ from typing import Optional
 
 ALGORITHM = "HS256"
 VALID_ROLES = ("ROLE_CUSTOMER", "ROLE_BARBER", "ROLE_ADMIN")
+_TOKEN_CACHE_TTL_SECONDS = 30.0
+_MAX_TOKEN_CACHE_SIZE = 4096
+_token_cache: dict[str, tuple[Principal, float, float]] = {}
 
 
 class JwtConfigurationError(RuntimeError):
@@ -39,6 +42,15 @@ def verify_token(token: str, secret: str) -> Optional[Principal]:
     """Verifikasi signature, masa berlaku, dan role. None bila tidak valid."""
     if not token or not secret:
         return None
+
+    now = time.time()
+    cache_key = hashlib.sha256(f"{secret}:{token}".encode("utf-8")).hexdigest()
+    cached = _token_cache.get(cache_key)
+    if cached is not None:
+        principal, exp, cache_until = cached
+        if now < cache_until and now < exp:
+            return principal
+        _token_cache.pop(cache_key, None)
 
     parts = token.split(".")
     if len(parts) != 3:
@@ -77,7 +89,7 @@ def verify_token(token: str, secret: str) -> Optional[Principal]:
     expires_at = payload.get("exp")
     if not isinstance(expires_at, (int, float)):
         return None
-    if expires_at <= time.time():
+    if expires_at <= now:
         return None
 
     subject = payload.get("sub")
@@ -90,7 +102,11 @@ def verify_token(token: str, secret: str) -> Optional[Principal]:
     except (TypeError, ValueError):
         return None
 
-    return Principal(user_id=user_id, role=role)
+    principal = Principal(user_id=user_id, role=role)
+    if len(_token_cache) >= _MAX_TOKEN_CACHE_SIZE:
+        _token_cache.clear()
+    _token_cache[cache_key] = (principal, float(expires_at), now + _TOKEN_CACHE_TTL_SECONDS)
+    return principal
 
 
 def get_ai_secret() -> str:

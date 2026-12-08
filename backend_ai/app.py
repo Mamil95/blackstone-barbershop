@@ -14,8 +14,10 @@ from typing import List, Optional
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
 
 from security import (
     JwtConfigurationError,
@@ -51,6 +53,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 
 class HairstyleRecommendation(BaseModel):
@@ -202,8 +205,39 @@ def health_check() -> dict:
     }
 
 
-async def _read_validated_image(file: UploadFile) -> Image.Image:
-    """Baca upload dengan batas ukuran, tipe konten, dan dimensi."""
+def _decode_validated_image_dimensions(payload: bytes) -> tuple[int, int]:
+    """Validasi dan decode gambar dalam satu pass untuk meminimalkan CPU dan memori."""
+    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+    image = None
+    try:
+        image = Image.open(io.BytesIO(payload))
+        image.load()
+        width, height = image.size
+    except UnidentifiedImageError as error:
+        raise HTTPException(
+            status_code=400, detail="Berkas bukan gambar yang valid."
+        ) from error
+    except (OSError, ValueError, Image.DecompressionBombError) as error:
+        raise HTTPException(
+            status_code=400, detail="Gambar rusak atau tidak dapat dibaca."
+        ) from error
+    finally:
+        if image is not None:
+            image.close()
+
+    if width < MIN_IMAGE_DIMENSION or height < MIN_IMAGE_DIMENSION:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Resolusi gambar terlalu kecil. Minimal "
+                f"{MIN_IMAGE_DIMENSION}x{MIN_IMAGE_DIMENSION} piksel."
+            ),
+        )
+    return width, height
+
+
+async def _read_validated_image_dimensions(file: UploadFile) -> tuple[int, int]:
+    """Baca upload dengan batas ukuran, tipe konten, dan dimensi tanpa memblokir event loop."""
     if file.content_type and file.content_type.lower() not in ALLOWED_CONTENT_TYPES:
         await file.close()
         raise HTTPException(
@@ -211,7 +245,6 @@ async def _read_validated_image(file: UploadFile) -> Image.Image:
             detail="Format gambar tidak didukung. Gunakan JPG, PNG, atau WebP.",
         )
 
-    # Stream per-chunk agar file besar tidak dibaca utuh ke memori.
     total_bytes = 0
     buffer = bytearray()
     while True:
@@ -232,48 +265,9 @@ async def _read_validated_image(file: UploadFile) -> Image.Image:
     if total_bytes == 0:
         raise HTTPException(status_code=400, detail="Berkas gambar kosong.")
 
-    # Simpan payload sebelum buffer dikosongkan agar bisa dipakai ulang.
     payload = bytes(buffer)
     buffer.clear()
-
-    try:
-        # Proteksi decompression bomb sebelum decode penuh.
-        Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
-        probe = Image.open(io.BytesIO(payload))
-        probe.verify()  # cek integritas header tanpa decode penuh
-        probe.close()
-    except UnidentifiedImageError as error:
-        raise HTTPException(
-            status_code=400, detail="Berkas bukan gambar yang valid."
-        ) from error
-    except (OSError, ValueError) as error:
-        raise HTTPException(
-            status_code=400, detail="Gambar rusak atau tidak dapat dibaca."
-        ) from error
-
-    # verify() menutup file internal, jadi decode ulang dari payload yang sama.
-    try:
-        image = Image.open(io.BytesIO(payload))
-        image.load()
-    except (OSError, ValueError) as error:
-        raise HTTPException(
-            status_code=400, detail="Gambar rusak atau tidak dapat dibaca."
-        ) from error
-    finally:
-        payload = b""
-
-    width, height = image.size
-    if width < MIN_IMAGE_DIMENSION or height < MIN_IMAGE_DIMENSION:
-        image.close()
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                f"Resolusi gambar terlalu kecil. Minimal "
-                f"{MIN_IMAGE_DIMENSION}x{MIN_IMAGE_DIMENSION} piksel."
-            ),
-        )
-
-    return image
+    return await run_in_threadpool(_decode_validated_image_dimensions, payload)
 
 
 @app.post("/api/ai/scan-face", response_model=FaceScanResponse)
@@ -282,44 +276,39 @@ async def scan_face(
     principal: Principal = Depends(require_principal),
 ) -> FaceScanResponse:
     start_time = time.time()
-    image = await _read_validated_image(file)
+    width, height = await _read_validated_image_dimensions(file)
 
-    try:
-        width, height = image.size
-        aspect_ratio = height / float(width) if width > 0 else 1.3
+    aspect_ratio = height / float(width) if width > 0 else 1.3
 
-        # Placeholder heuristik. Integrasi FaceMesh/dlib dilakukan di tugas berikutnya.
-        detected_shape = "OVAL"
-        confidence = 0.94
+    # Placeholder heuristik. Integrasi FaceMesh/dlib dilakukan di tugas berikutnya.
+    detected_shape = "OVAL"
+    confidence = 0.94
 
-        recommendations = STYLE_DATABASE.get(
-            detected_shape, STYLE_DATABASE["OVAL"]
-        )
-        duration_ms = int((time.time() - start_time) * 1000)
+    recommendations = STYLE_DATABASE.get(
+        detected_shape, STYLE_DATABASE["OVAL"]
+    )
+    duration_ms = int((time.time() - start_time) * 1000)
 
-        # Hanya metadata yang dicatat - tanpa isi gambar.
-        print(
-            f"[AI] scan_face user_id={principal.user_id} role={principal.role} "
-            f"size={width}x{height} bytes<={MAX_UPLOAD_BYTES} took_ms={duration_ms}"
-        )
+    # Hanya metadata yang dicatat - tanpa isi gambar.
+    print(
+        f"[AI] scan_face user_id={principal.user_id} role={principal.role} "
+        f"size={width}x{height} bytes<={MAX_UPLOAD_BYTES} took_ms={duration_ms}"
+    )
 
-        return FaceScanResponse(
-            success=True,
-            face_detected=True,
-            face_shape=detected_shape,
-            confidence=confidence,
-            proportions={
-                "aspect_ratio": round(aspect_ratio, 2),
-                "forehead_to_jaw_ratio": 1.15,
-                "cheekbone_width_index": 0.88,
-                "jawline_angle_degrees": 128.5,
-            },
-            recommendations=recommendations,
-            processing_time_ms=duration_ms,
-        )
-    finally:
-        # Pastikan gambar dilepas dari memori setelah diproses.
-        image.close()
+    return FaceScanResponse(
+        success=True,
+        face_detected=True,
+        face_shape=detected_shape,
+        confidence=confidence,
+        proportions={
+            "aspect_ratio": round(aspect_ratio, 2),
+            "forehead_to_jaw_ratio": 1.15,
+            "cheekbone_width_index": 0.88,
+            "jawline_angle_degrees": 128.5,
+        },
+        recommendations=recommendations,
+        processing_time_ms=duration_ms,
+    )
 
 
 @app.get("/api/ai/recommendations/{face_shape}", response_model=List[HairstyleRecommendation])

@@ -1,0 +1,193 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: C:\Users\ASUS\.gemini\antigravity\brain\0074229f-a9dc-4f53-b9f6-cd996ff1ac8d\scratch\k6_loadtest.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 1m10s max duration (incl. graceful stop):
+              * default: Up to 50 looping VUs for 40s over 4 stages (gracefulRampDown: 30s, gracefulStop: 30s)
+
+
+running (0m01.0s), 02/50 VUs, 0 complete and 0 interrupted iterations
+default   [   1% ] 02/50 VUs  00.5s/40.0s
+
+running (0m02.0s), 05/50 VUs, 3 complete and 0 interrupted iterations
+default   [   4% ] 05/50 VUs  01.5s/40.0s
+
+running (0m03.0s), 08/50 VUs, 8 complete and 0 interrupted iterations
+default   [   6% ] 08/50 VUs  02.5s/40.0s
+
+running (0m04.0s), 10/50 VUs, 14 complete and 0 interrupted iterations
+default   [   9% ] 10/50 VUs  03.5s/40.0s
+
+running (0m05.0s), 13/50 VUs, 20 complete and 0 interrupted iterations
+default   [  11% ] 13/50 VUs  04.5s/40.0s
+
+running (0m05.9s), 15/50 VUs, 25 complete and 0 interrupted iterations
+default   [  14% ] 15/50 VUs  05.4s/40.0s
+
+running (0m07.0s), 17/50 VUs, 32 complete and 0 interrupted iterations
+default   [  16% ] 17/50 VUs  06.5s/40.0s
+
+running (0m08.1s), 18/50 VUs, 42 complete and 0 interrupted iterations
+default   [  19% ] 18/50 VUs  07.6s/40.0s
+
+running (0m08.9s), 19/50 VUs, 53 complete and 0 interrupted iterations
+default   [  21% ] 19/50 VUs  08.4s/40.0s
+
+running (0m10.0s), 20/50 VUs, 62 complete and 0 interrupted iterations
+default   [  24% ] 20/50 VUs  09.5s/40.0s
+
+running (0m10.9s), 22/50 VUs, 89 complete and 0 interrupted iterations
+default   [  26% ] 22/50 VUs  10.4s/40.0s
+
+running (0m12.0s), 23/50 VUs, 106 complete and 0 interrupted iterations
+default   [  29% ] 23/50 VUs  11.5s/40.0s
+
+running (0m13.1s), 25/50 VUs, 130 complete and 0 interrupted iterations
+default   [  32% ] 25/50 VUs  12.6s/40.0s
+
+running (0m14.0s), 26/50 VUs, 140 complete and 0 interrupted iterations
+default   [  34% ] 26/50 VUs  13.5s/40.0s
+
+running (0m14.9s), 27/50 VUs, 145 complete and 0 interrupted iterations
+default   [  36% ] 27/50 VUs  14.4s/40.0s
+
+running (0m15.9s), 28/50 VUs, 155 complete and 0 interrupted iterations
+default   [  39% ] 28/50 VUs  15.4s/40.0s
+
+running (0m17.9s), 30/50 VUs, 159 complete and 0 interrupted iterations
+default   [  43% ] 30/50 VUs  17.4s/40.0s
+
+running (0m18.3s), 32/50 VUs, 167 complete and 0 interrupted iterations
+default   [  44% ] 32/50 VUs  17.8s/40.0s
+time="2026-12-08T13:05:20+07:00" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:5000/api/ai/scan-face\": read tcp 127.0.0.1:64744->127.0.0.1:5000: wsarecv: An existing connection was forcibly closed by the remote host."
+
+running (0m19.0s), 32/50 VUs, 176 complete and 0 interrupted iterations
+default   [  46% ] 32/50 VUs  18.5s/40.0s
+
+running (0m20.0s), 34/50 VUs, 190 complete and 0 interrupted iterations
+default   [  49% ] 34/50 VUs  19.5s/40.0s
+
+running (0m20.9s), 35/50 VUs, 213 complete and 0 interrupted iterations
+default   [  51% ] 35/50 VUs  20.4s/40.0s
+
+running (0m22.0s), 36/50 VUs, 242 complete and 0 interrupted iterations
+default   [  54% ] 36/50 VUs  21.5s/40.0s
+
+running (0m23.5s), 37/50 VUs, 279 complete and 0 interrupted iterations
+default   [  58% ] 37/50 VUs  23.0s/40.0s
+
+running (0m23.9s), 38/50 VUs, 294 complete and 0 interrupted iterations
+default   [  59% ] 38/50 VUs  23.4s/40.0s
+
+running (0m25.2s), 39/50 VUs, 343 complete and 0 interrupted iterations
+default   [  62% ] 39/50 VUs  24.7s/40.0s
+
+running (0m26.1s), 40/50 VUs, 348 complete and 0 interrupted iterations
+default   [  64% ] 40/50 VUs  25.6s/40.0s
+
+running (0m27.1s), 41/50 VUs, 362 complete and 0 interrupted iterations
+default   [  67% ] 41/50 VUs  26.6s/40.0s
+
+running (0m27.9s), 42/50 VUs, 372 complete and 0 interrupted iterations
+default   [  69% ] 42/50 VUs  27.4s/40.0s
+
+running (0m28.9s), 43/50 VUs, 376 complete and 0 interrupted iterations
+default   [  71% ] 43/50 VUs  28.4s/40.0s
+
+running (0m30.0s), 44/50 VUs, 385 complete and 0 interrupted iterations
+default   [  74% ] 44/50 VUs  29.5s/40.0s
+
+running (0m31.0s), 45/50 VUs, 399 complete and 0 interrupted iterations
+default   [  76% ] 45/50 VUs  30.5s/40.0s
+
+running (0m32.0s), 46/50 VUs, 435 complete and 0 interrupted iterations
+default   [  79% ] 46/50 VUs  31.5s/40.0s
+
+running (0m33.7s), 48/50 VUs, 464 complete and 0 interrupted iterations
+default   [  83% ] 48/50 VUs  33.2s/40.0s
+
+running (0m33.9s), 48/50 VUs, 464 complete and 0 interrupted iterations
+default   [  84% ] 48/50 VUs  33.4s/40.0s
+
+running (0m35.4s), 49/50 VUs, 528 complete and 0 interrupted iterations
+default   [  87% ] 49/50 VUs  34.9s/40.0s
+
+running (0m35.9s), 49/50 VUs, 565 complete and 0 interrupted iterations
+default   [  89% ] 49/50 VUs  35.4s/40.0s
+
+running (0m37.0s), 48/50 VUs, 573 complete and 0 interrupted iterations
+default   [  91% ] 48/50 VUs  36.5s/40.0s
+
+running (0m37.9s), 31/50 VUs, 632 complete and 0 interrupted iterations
+default   [  94% ] 31/50 VUs  37.4s/40.0s
+
+running (0m38.9s), 26/50 VUs, 647 complete and 0 interrupted iterations
+default   [  96% ] 26/50 VUs  38.4s/40.0s
+
+running (0m40.1s), 26/50 VUs, 654 complete and 0 interrupted iterations
+default   [  99% ] 26/50 VUs  39.6s/40.0s
+time="2026-12-08T13:05:43+07:00" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:5000/api/ai/scan-face\": read tcp 127.0.0.1:64833->127.0.0.1:5000: wsarecv: An existing connection was forcibly closed by the remote host."
+
+running (0m40.9s), 21/50 VUs, 660 complete and 0 interrupted iterations
+default   [ 100% ] 21/50 VUs  40s
+
+
+  █ THRESHOLDS 
+
+    http_req_failed
+    ✓ 'rate<0.05' rate=0.04%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4270   103.002935/s
+    checks_succeeded...: 99.95% 4268 out of 4270
+    checks_failed......: 0.04%  2 out of 4270
+
+    ✓ login 200
+    ✓ schedule 200
+    ✓ order 200
+    ✓ active orders 200
+    ✓ ping 200
+    ✓ track poll 200
+    ✗ ai scan 200
+      ↳  99% — ✓ 360 / ✗ 2
+    ✓ ai rec 200
+
+    CUSTOM
+    custom_ai_scan_duration........: avg=226.77ms min=4ms    med=133.36ms max=1.55s p(90)=653ms    p(95)=844.89ms
+    custom_error_rate..............: 0.07%  2 out of 2548
+    custom_login_duration..........: avg=3.41s    min=15.2ms med=3.36s    max=5.65s p(90)=5.04s    p(95)=5.19s   
+    custom_order_duration..........: avg=191.94ms min=5ms    med=123.87ms max=1.68s p(90)=404.2ms  p(95)=560.42ms
+    custom_schedule_duration.......: avg=155.68ms min=2.99ms med=69.48ms  max=1.76s p(90)=390.74ms p(95)=651.09ms
+    custom_tracking_duration.......: avg=198.35ms min=6.99ms med=100.3ms  max=1.79s p(90)=488.14ms p(95)=724.67ms
+
+    HTTP
+    http_req_duration..............: avg=233.64ms min=1ms    med=49ms     max=5.65s p(90)=391.08ms p(95)=867.37ms
+      { expected_response:true }...: avg=233.35ms min=1ms    med=48.99ms  max=5.65s p(90)=390.69ms p(95)=866.27ms
+    http_req_failed................: 0.04%  2 out of 4274
+    http_reqs......................: 4274   103.099425/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.79s    min=139ms  med=1.16s    max=8.66s p(90)=4.85s    p(95)=6.17s   
+    iterations.....................: 681    16.4274/s
+    vus............................: 20     min=2         max=49
+    vus_max........................: 50     min=50        max=50
+
+    NETWORK
+    data_received..................: 6.3 MB 152 kB/s
+    data_sent......................: 3.4 MB 83 kB/s
+
+
+
+
+running (0m41.5s), 00/50 VUs, 681 complete and 0 interrupted iterations
+default ✓ [ 100% ] 00/50 VUs  40s

@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +29,7 @@ public class TrackingService {
     private final BarberRepository barberRepository;
     private final BarberLocationLogRepository locationLogRepository;
     private final PushNotificationService pushNotificationService;
+    private final ConcurrentHashMap<Long, EtaResponse> latestEtaCache = new ConcurrentHashMap<>();
 
     private static final double EARTH_RADIUS_KM = 6371.0;
 
@@ -138,7 +140,7 @@ public class TrackingService {
                 : estimatedMinutes == null ? "Lokasi barber aktif; ETA belum tersedia untuk alamat ini."
                 : "Barber sedang menuju lokasi (Estimasi " + estimatedMinutes + " Menit)";
 
-        return EtaResponse.builder()
+        EtaResponse response = EtaResponse.builder()
                 .orderId(order.getId())
                 .currentLatitude(currentLatitude)
                 .currentLongitude(currentLongitude)
@@ -150,13 +152,16 @@ public class TrackingService {
                 .statusText(statusText)
                 .isArrived(arrived)
                 .build();
+        latestEtaCache.put(order.getId(), response);
+        return response;
     }
 
     /**
      * Get live tracking status for Customer tracking screen
      */
+    @Transactional(readOnly = true)
     public EtaResponse getLiveTracking(Long orderId, AuthenticatedUser principal) {
-        Order order = orderRepository.findById(Objects.requireNonNull(orderId))
+        Order order = orderRepository.findWithDetailsById(Objects.requireNonNull(orderId))
                 .orElseThrow(() -> new IllegalArgumentException("Pesanan tidak ditemukan."));
         boolean isCustomer = "ROLE_CUSTOMER".equals(principal.role())
                 && Objects.equals(order.getCustomer().getId(), principal.id());
@@ -164,6 +169,11 @@ public class TrackingService {
                 && Objects.equals(order.getBarber().getUser().getId(), principal.id());
         if (!isCustomer && !isBarber && !"ROLE_ADMIN".equals(principal.role())) {
             throw new org.springframework.security.access.AccessDeniedException("Akses tracking ditolak.");
+        }
+
+        EtaResponse cached = latestEtaCache.get(orderId);
+        if (cached != null) {
+            return cached;
         }
 
         BarberLocationLog latest = locationLogRepository.findLatestByOrderId(orderId).orElse(null);
@@ -179,7 +189,7 @@ public class TrackingService {
         Integer estimatedMinutes = distanceKm == null ? null
                 : Math.max(1, (int) Math.ceil((distanceKm / 20.0) * 60.0));
 
-        return EtaResponse.builder()
+        EtaResponse response = EtaResponse.builder()
                 .orderId(order.getId())
                 .currentLatitude(currentLat)
                 .currentLongitude(currentLng)
@@ -193,6 +203,10 @@ public class TrackingService {
                 .isArrived(order.getOrderStatus() == Order.OrderStatus.ARRIVED
                         || (remainingMeters != null && remainingMeters <= 50))
                 .build();
+        if (latest != null) {
+            latestEtaCache.put(orderId, response);
+        }
+        return response;
     }
 
     private boolean isPaymentAllowedForTracking(Order order) {

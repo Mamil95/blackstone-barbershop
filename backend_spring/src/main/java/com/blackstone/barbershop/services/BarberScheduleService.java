@@ -8,6 +8,7 @@ import com.blackstone.barbershop.repositories.BarberScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -15,47 +16,81 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class BarberScheduleService {
 
+    private static final long SCHEDULE_CACHE_TTL_MS = 60_000L;
+
+    private record RawSlot(Long slotId, LocalTime startTime, LocalTime endTime, String serviceType, BarberSchedule.SlotStatus status) {}
+    private record CachedSchedule(Long barberId, String barberName, List<RawSlot> slots, long expiresAtMs) {}
+
     private final BarberScheduleRepository scheduleRepository;
     private final BarberRepository barberRepository;
+    private final ConcurrentHashMap<String, CachedSchedule> scheduleCache = new ConcurrentHashMap<>();
+
+    private String cacheKey(Long barberId, LocalDate date) {
+        return barberId + ":" + date;
+    }
 
     /**
      * Get barber schedule for a specific date, separating available and booked slots
      */
+    @Transactional
     public BarberScheduleResponse getBarberSchedule(Long barberId, LocalDate date) {
-        Barber barber = barberRepository.findById(Objects.requireNonNull(barberId))
-                .orElseThrow(() -> new RuntimeException("Barber not found with ID: " + barberId));
+        String key = cacheKey(barberId, date);
+        long nowMs = System.currentTimeMillis();
+        CachedSchedule cached = scheduleCache.get(key);
 
-        List<BarberSchedule> allSlots = scheduleRepository.findByBarberIdAndScheduleDateOrderByStartTimeAsc(barberId, date);
+        if (cached == null || cached.expiresAtMs() <= nowMs) {
+            Barber barber = barberRepository.findWithUserById(Objects.requireNonNull(barberId))
+                    .orElseThrow(() -> new RuntimeException("Barber not found with ID: " + barberId));
 
-        // If no pre-configured slots exist for this date, generate default operating hours slots (09:00 - 18:00)
-        if (allSlots.isEmpty()) {
-            allSlots = generateDefaultDailySlots(barber, date);
+            List<BarberSchedule> allSlots = scheduleRepository.findByBarberIdAndScheduleDateOrderByStartTimeAsc(barberId, date);
+
+            // If no pre-configured slots exist for this date, generate default operating hours slots (09:00 - 18:00)
+            if (allSlots.isEmpty()) {
+                allSlots = generateDefaultDailySlots(barber, date);
+            }
+
+            List<RawSlot> rawSlots = allSlots.stream()
+                    .map(slot -> new RawSlot(
+                            slot.getId(),
+                            slot.getStartTime(),
+                            slot.getEndTime(),
+                            slot.getServiceType().name(),
+                            slot.getStatus()))
+                    .toList();
+            cached = new CachedSchedule(barber.getId(), barber.getUser().getFullName(), rawSlots, nowMs + SCHEDULE_CACHE_TTL_MS);
+            if (scheduleCache.size() >= 2000) {
+                scheduleCache.clear();
+            }
+            scheduleCache.put(key, cached);
         }
 
         List<BarberScheduleResponse.TimeSlotDto> available = new ArrayList<>();
         List<BarberScheduleResponse.TimeSlotDto> booked = new ArrayList<>();
+        boolean isToday = date.equals(LocalDate.now());
+        LocalTime minCutoff = isToday ? LocalTime.now().plusMinutes(30) : null;
 
-        for (BarberSchedule slot : allSlots) {
-            if (slot.getStatus() == BarberSchedule.SlotStatus.AVAILABLE
-                    && date.equals(LocalDate.now())
-                    && slot.getStartTime().isBefore(LocalTime.now().plusMinutes(30))) {
+        for (RawSlot slot : cached.slots()) {
+            if (slot.status() == BarberSchedule.SlotStatus.AVAILABLE
+                    && isToday
+                    && slot.startTime().isBefore(minCutoff)) {
                 continue;
             }
             BarberScheduleResponse.TimeSlotDto dto = BarberScheduleResponse.TimeSlotDto.builder()
-                    .slotId(slot.getId())
-                    .startTime(slot.getStartTime())
-                    .endTime(slot.getEndTime())
-                    .serviceType(slot.getServiceType().name())
-                    .status(slot.getStatus().name())
+                    .slotId(slot.slotId())
+                    .startTime(slot.startTime())
+                    .endTime(slot.endTime())
+                    .serviceType(slot.serviceType())
+                    .status(slot.status().name())
                     .build();
 
-            if (slot.getStatus() == BarberSchedule.SlotStatus.AVAILABLE) {
+            if (slot.status() == BarberSchedule.SlotStatus.AVAILABLE) {
                 available.add(dto);
             } else {
                 booked.add(dto);
@@ -63,8 +98,8 @@ public class BarberScheduleService {
         }
 
         return BarberScheduleResponse.builder()
-                .barberId(barber.getId())
-                .barberName(barber.getUser().getFullName())
+                .barberId(cached.barberId())
+                .barberName(cached.barberName())
                 .scheduleDate(date)
                 .availableSlots(available)
                 .bookedSlots(booked)
@@ -72,7 +107,6 @@ public class BarberScheduleService {
     }
 
     private List<BarberSchedule> generateDefaultDailySlots(Barber barber, LocalDate date) {
-        List<BarberSchedule> defaultSlots = new ArrayList<>();
         LocalTime[] slotTimes = {
                 LocalTime.of(9, 0),
                 LocalTime.of(10, 30),
@@ -82,24 +116,25 @@ public class BarberScheduleService {
                 LocalTime.of(17, 0)
         };
 
+        List<BarberSchedule> defaultSlots = new ArrayList<>(slotTimes.length);
         for (LocalTime start : slotTimes) {
-            BarberSchedule slot = BarberSchedule.builder()
+            defaultSlots.add(BarberSchedule.builder()
                     .barber(barber)
                     .scheduleDate(date)
                     .startTime(start)
                     .endTime(start.plusMinutes(60))
                     .serviceType(BarberSchedule.ServiceType.BOTH)
                     .status(BarberSchedule.SlotStatus.AVAILABLE)
-                    .build();
-            defaultSlots.add(scheduleRepository.save(Objects.requireNonNull(slot)));
+                    .build());
         }
 
-        return defaultSlots;
+        return scheduleRepository.saveAll(defaultSlots);
     }
 
     /**
      * Reserve / Lock a slot when booking is created
      */
+    @Transactional
     public boolean lockSlot(Long barberId, LocalDate date, LocalTime time) {
         if (date.isBefore(LocalDate.now())
                 || (date.equals(LocalDate.now()) && !time.isAfter(LocalTime.now().plusMinutes(30)))) {
@@ -116,14 +151,17 @@ public class BarberScheduleService {
         }
         slot.setStatus(BarberSchedule.SlotStatus.BOOKED);
         scheduleRepository.save(slot);
+        scheduleCache.remove(cacheKey(barberId, date));
         return true;
     }
 
+    @Transactional
     public void releaseSlot(Long barberId, LocalDate date, LocalTime time) {
         scheduleRepository.findSlotForUpdate(barberId, date, time).ifPresent(slot -> {
             if (slot.getStatus() == BarberSchedule.SlotStatus.BOOKED) {
                 slot.setStatus(BarberSchedule.SlotStatus.AVAILABLE);
                 scheduleRepository.save(slot);
+                scheduleCache.remove(cacheKey(barberId, date));
             }
         });
     }

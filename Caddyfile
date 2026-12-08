@@ -1,7 +1,9 @@
 {$APP_API_DOMAIN} {
+    encode zstd gzip
     reverse_proxy blackstone-core-api:8080
 }
 
 {$APP_AI_DOMAIN} {
+    encode zstd gzip
     reverse_proxy blackstone-ai:5000
 }

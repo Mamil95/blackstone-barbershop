@@ -178,7 +178,7 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderResponse getOrderById(Long id, AuthenticatedUser principal) {
-        Order order = orderRepository.findById(Objects.requireNonNull(id))
+        Order order = orderRepository.findWithDetailsById(Objects.requireNonNull(id))
                 .orElseThrow(() -> new IllegalArgumentException("Pesanan tidak ditemukan."));
         boolean isCustomerOwner = "ROLE_CUSTOMER".equals(principal.role())
                 && order.getCustomer().getId().equals(principal.id());
