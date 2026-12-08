@@ -216,12 +216,13 @@
     }
 
     function switchMode(mode) {
-      document.querySelectorAll('.nav-pill').forEach(el => el.classList.remove('active'));
+      const pills = document.querySelectorAll('.nav-pill');
+      pills.forEach(el => el.classList.remove('active'));
       if (mode === 'customer') {
-        event.target.classList.add('active');
+        if (pills[0]) pills[0].classList.add('active');
         loadScreen(1);
       } else {
-        event.target.classList.add('active');
+        if (pills[1]) pills[1].classList.add('active');
         loadScreen(5);
       }
     }
@@ -261,27 +262,27 @@
 
               <div class="section-title">SELECT SCHEDULE</div>
               <div style="display:flex; gap:6px; overflow-x:auto;">
-                <div class="day-chip active">
+                <div class="day-chip active" onclick="selectBookingDay(this, 'Sab, 12 Okt 2026', 'HARI INI')">
                   <div class="day-name">Hari ini</div>
                   <div class="day-num">12</div>
                   <div class="day-mon">Okt</div>
                 </div>
-                <div class="day-chip">
+                <div class="day-chip" onclick="selectBookingDay(this, 'Min, 13 Okt 2026', 'BESOK')">
                   <div class="day-name">Rab</div>
                   <div class="day-num">13</div>
                   <div class="day-mon">Okt</div>
                 </div>
-                <div class="day-chip">
+                <div class="day-chip" onclick="selectBookingDay(this, 'Sen, 14 Okt 2026', 'TERSEDIA')">
                   <div class="day-name">Kam</div>
                   <div class="day-num">14</div>
                   <div class="day-mon">Okt</div>
                 </div>
-                <div class="day-chip">
+                <div class="day-chip" onclick="selectBookingDay(this, 'Sel, 15 Okt 2026', 'TERSEDIA')">
                   <div class="day-name">Jum</div>
                   <div class="day-num">15</div>
                   <div class="day-mon">Okt</div>
                 </div>
-                <div class="day-chip">
+                <div class="day-chip" onclick="selectBookingDay(this, 'Rab, 16 Okt 2026', 'TERSEDIA')">
                   <div class="day-name">Sab</div>
                   <div class="day-num">16</div>
                   <div class="day-mon">Okt</div>
@@ -291,16 +292,16 @@
               <!-- Ringkasan jadwal terpilih (satu baris ringkas) -->
               <div class="schedule-summary">
                 <svg class="fa-icon" aria-hidden="true" style="color:var(--gold-primary)"><use href="#fa-calendar-check"/></svg>
-                <span class="summary-text">Sab, 12 Okt 2026 &bull; 10:30</span>
-                <span class="summary-tag">HARI INI</span>
+                <span class="summary-text" id="booking-summary-text">${selectedDayLabel} &bull; ${selectedTimeSlot}</span>
+                <span class="summary-tag" id="booking-summary-tag">${selectedDayTag}</span>
               </div>
 
               <div style="display:flex; gap:6px; overflow-x:auto;">
-                <div class="time-chip">09:00</div>
-                <div class="time-chip active">10:30</div>
-                <div class="time-chip">12:00</div>
-                <div class="time-chip">14:00</div>
-                <div class="time-chip disabled">15:30</div>
+                <div class="time-chip" onclick="selectBookingTime(this, '09:00')">09:00</div>
+                <div class="time-chip active" onclick="selectBookingTime(this, '10:30')">10:30</div>
+                <div class="time-chip" onclick="selectBookingTime(this, '12:00')">12:00</div>
+                <div class="time-chip" onclick="selectBookingTime(this, '14:00')">14:00</div>
+                <div class="time-chip disabled" onclick="log('[BOOKING] Slot 15:30 sudah penuh (BOOKED).')">15:30</div>
               </div>
 
               <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -332,7 +333,7 @@
                 </div>
                 <hr style="border:none; border-top:1px solid var(--border-color); margin:10px 0;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <div><strong>Pompadour Styling</strong><div style="font-size:11px; color:var(--gold-primary);">AI Recommendation</div></div>
+                  <div><strong id="booking-style-name">${selectedAiStyle} Styling</strong><div style="font-size:11px; color:var(--gold-primary);">AI Recommendation (${selectedAiMatch}%)</div></div>
                   <div style="background:var(--bg-elevated); padding:3px 8px; border-radius:6px; font-size:10px; font-weight:700; color:var(--text-gray);">Included</div>
                 </div>
               </div>
@@ -389,25 +390,25 @@
                 </div>
 
                 <div style="display:flex; gap:10px; margin-top:12px; overflow-x:auto;">
-                  <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:10px; min-width:110px;">
+                  <div id="style-french" onclick="selectAiStyle('French Crop', 98, this)" style="background:var(--bg-card); border:${selectedAiStyle==='French Crop'?'2px solid var(--gold-primary)':'1px solid var(--border-color)'}; border-radius:14px; padding:10px; min-width:110px; cursor:pointer;">
                     <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=300&q=80&fm=webp" alt="French Crop" width="120" height="75" loading="lazy" decoding="async" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
-                    <div style="font-size:12px; font-weight:800; margin-top:6px;">French Crop</div>
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">French Crop${selectedAiStyle==='French Crop'?' ✓':''}</div>
                     <div style="font-size:9px; color:var(--text-muted);">Minimalist & Textured</div>
-                    <div style="margin-top:6px; background:var(--bg-elevated); color:var(--gold-primary); font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 98%</div>
+                    <div style="margin-top:6px; background:${selectedAiStyle==='French Crop'?'var(--gold-primary)':'var(--bg-elevated)'}; color:${selectedAiStyle==='French Crop'?'#000':'var(--gold-primary)'}; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 98%</div>
                   </div>
 
-                  <div style="background:var(--bg-card); border:2px solid var(--gold-primary); border-radius:14px; padding:10px; min-width:110px;">
+                  <div id="style-pompadour" onclick="selectAiStyle('Pompadour', 92, this)" style="background:var(--bg-card); border:${selectedAiStyle==='Pompadour'?'2px solid var(--gold-primary)':'1px solid var(--border-color)'}; border-radius:14px; padding:10px; min-width:110px; cursor:pointer;">
                     <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=300&q=80&fm=webp" alt="Pompadour" width="120" height="75" loading="lazy" decoding="async" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
-                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Pompadour ✓</div>
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Pompadour${selectedAiStyle==='Pompadour'?' ✓':''}</div>
                     <div style="font-size:9px; color:var(--text-muted);">Classic & Elegant</div>
-                    <div style="margin-top:6px; background:var(--gold-primary); color:#000; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 92%</div>
+                    <div style="margin-top:6px; background:${selectedAiStyle==='Pompadour'?'var(--gold-primary)':'var(--bg-elevated)'}; color:${selectedAiStyle==='Pompadour'?'#000':'var(--gold-primary)'}; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 92%</div>
                   </div>
 
-                  <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:14px; padding:10px; min-width:110px;">
+                  <div id="style-undercut" onclick="selectAiStyle('Undercut', 85, this)" style="background:var(--bg-card); border:${selectedAiStyle==='Undercut'?'2px solid var(--gold-primary)':'1px solid var(--border-color)'}; border-radius:14px; padding:10px; min-width:110px; cursor:pointer;">
                     <img src="https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=300&q=80&fm=webp" alt="Undercut" width="120" height="75" loading="lazy" decoding="async" style="width:100%; height:75px; border-radius:10px; object-fit:cover;">
-                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Undercut</div>
+                    <div style="font-size:12px; font-weight:800; margin-top:6px;">Undercut${selectedAiStyle==='Undercut'?' ✓':''}</div>
                     <div style="font-size:9px; color:var(--text-muted);">Edgy & Sharp</div>
-                    <div style="margin-top:6px; background:var(--bg-elevated); color:var(--gold-primary); font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 85%</div>
+                    <div style="margin-top:6px; background:${selectedAiStyle==='Undercut'?'var(--gold-primary)':'var(--bg-elevated)'}; color:${selectedAiStyle==='Undercut'?'#000':'var(--gold-primary)'}; font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; display:inline-block;">MATCH 85%</div>
                   </div>
                 </div>
               </div>
@@ -433,8 +434,8 @@
                   <img src="https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=120&q=80&fm=webp" alt="Pompadour Style" width="48" height="48" loading="lazy" decoding="async" style="width:48px; height:48px; border-radius:12px; object-fit:cover;">
                   <div>
                     <div style="font-size:14px; font-weight:800;">Gentleman Cut & Style</div>
-                    <div style="font-size:11px; color:var(--gold-primary);">Gaya: Pompadour (AI Match)</div>
-                    <div style="font-size:10px; color:var(--text-gray);">Home Service • Marco Veratti</div>
+                    <div style="font-size:11px; color:var(--gold-primary);">Gaya: ${selectedAiStyle} (AI Match ${selectedAiMatch}%)</div>
+                    <div style="font-size:10px; color:var(--text-gray);">Home Service • Marco Veratti &bull; ${selectedTimeSlot}</div>
                   </div>
                 </div>
                 <hr style="border:none; border-top:1px solid var(--border-color); margin:12px 0;">
@@ -921,7 +922,7 @@
     }
 
     // ==========================================================
-    // LIVE FULLSTACK API CONFIGURATION (Render / Localhost)
+    // LIVE FULLSTACK API + SMART STANDALONE FALLBACK (Vercel)
     // ==========================================================
     const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
     const DEFAULT_CORE_API = isLocalHost
@@ -934,13 +935,52 @@
     const urlParams = new URLSearchParams(window.location.search);
     let CORE_API_BASE = (urlParams.get('api') || localStorage.getItem('bs_core_api') || DEFAULT_CORE_API).replace(/\/+$/, '');
     let AI_API_BASE = (urlParams.get('ai') || localStorage.getItem('bs_ai_api') || DEFAULT_AI_API).replace(/\/+$/, '');
+    let liveModeEnabled = Boolean(urlParams.get('api'));
     let liveTokens = { CUSTOMER: null, BARBER: null };
+
+    let selectedDayLabel = 'Sab, 12 Okt 2026';
+    let selectedDayTag = 'HARI INI';
+    let selectedTimeSlot = '10:30';
+    let selectedAiStyle = 'Pompadour';
+    let selectedAiMatch = 92;
+
+    function selectBookingDay(el, label, tag) {
+      document.querySelectorAll('.day-chip').forEach((c) => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      selectedDayLabel = label;
+      selectedDayTag = tag;
+      const sum = document.getElementById('booking-summary-text');
+      const tagEl = document.getElementById('booking-summary-tag');
+      if (sum) sum.innerHTML = `${selectedDayLabel} &bull; ${selectedTimeSlot}`;
+      if (tagEl) tagEl.textContent = selectedDayTag;
+      log(`[BOOKING] Tanggal dipilih: ${selectedDayLabel} (${selectedDayTag})`);
+    }
+
+    function selectBookingTime(el, timeStr) {
+      document.querySelectorAll('.time-chip:not(.disabled)').forEach((c) => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      selectedTimeSlot = timeStr;
+      const sum = document.getElementById('booking-summary-text');
+      if (sum) sum.innerHTML = `${selectedDayLabel} &bull; ${selectedTimeSlot}`;
+      log(`[BOOKING] Slot waktu dipilih: ${selectedTimeSlot}`);
+    }
+
+    function selectAiStyle(name, matchPct) {
+      selectedAiStyle = name;
+      selectedAiMatch = matchPct;
+      log(`[AI STYLE] Gaya dipilih: ${name} (Match ${matchPct}%)`);
+      loadScreen(2);
+    }
 
     function initEndpointInputs() {
       const coreEl = document.getElementById('cfg-core-url');
       const aiEl = document.getElementById('cfg-ai-url');
       if (coreEl) coreEl.value = CORE_API_BASE;
       if (aiEl) aiEl.value = AI_API_BASE;
+      const badge = document.getElementById('backendStatusBadge');
+      if (badge && !liveModeEnabled) {
+        badge.innerHTML = '<div class="live-dot"></div> SMART DEMO';
+      }
     }
 
     function saveEndpointConfig() {
@@ -958,7 +998,7 @@
       log(`[CONFIG] Endpoint diperbarui -> Core: ${CORE_API_BASE} | AI: ${AI_API_BASE}`);
     }
 
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 45000) {
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       try {
@@ -971,20 +1011,22 @@
     async function checkLiveHealth() {
       saveEndpointConfig();
       const badge = document.getElementById('backendStatusBadge');
-      log(`[HEALTH] Menghubungi ${CORE_API_BASE}/health & ${AI_API_BASE}/health (Render free tier cold-start ~30-50s jika sedang sleep)...`);
+      log(`[HEALTH] Menghubungi ${CORE_API_BASE}/health & ${AI_API_BASE}/health...`);
       try {
         const [coreRes, aiRes] = await Promise.all([
-          fetchWithTimeout(`${CORE_API_BASE}/health`, {}, 50000),
-          fetchWithTimeout(`${AI_API_BASE}/health`, {}, 50000),
+          fetchWithTimeout(`${CORE_API_BASE}/health`, {}, 35000),
+          fetchWithTimeout(`${AI_API_BASE}/health`, {}, 35000),
         ]);
         const coreJson = await coreRes.json();
         const aiJson = await aiRes.json();
+        liveModeEnabled = true;
         if (badge) badge.innerHTML = '<div class="live-dot"></div> LIVE ONLINE';
         log(`[SPRING BOOT ${coreRes.status}] status=${coreJson.status} service=${coreJson.service}`);
         log(`[FASTAPI AI ${aiRes.status}] status=${aiJson.status} model=${aiJson.model} auth=${aiJson.auth_configured}`);
       } catch (err) {
-        if (badge) badge.innerHTML = '<div class="live-dot" style="background:#f59e0b"></div> OFFLINE/DEMO';
-        log(`[HEALTH WARN] Server belum merespons (${err.message}). Mode simulasi lokal tetap aktif.`);
+        liveModeEnabled = false;
+        if (badge) badge.innerHTML = '<div class="live-dot"></div> SMART DEMO';
+        log(`[SMART DEMO] Backend live tidak terdeteksi (${err.message}). Semua fitur berjalan mulus via Smart Mock Engine.`);
       }
     }
 
@@ -1041,23 +1083,27 @@
         let remainingKm = Math.max(0.1, (1.2 - (pingCount * 0.25))).toFixed(1);
         let remainingMin = Math.max(1, Math.round(remainingKm * 6.5));
 
-        try {
-          const token = await ensureLiveToken('BARBER');
-          const res = await fetchWithTimeout(`${CORE_API_BASE}/tracking/ping`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ orderId: 1, latitude: lat, longitude: lng, heading: 180.0, speedKph: 25.0 }),
-          }, 10000);
-          if (res.ok) {
-            const payload = await res.json();
-            if (payload?.data?.distanceKm != null) remainingKm = payload.data.distanceKm;
-            if (payload?.data?.estimatedDurationMinutes != null) remainingMin = payload.data.estimatedDurationMinutes;
-            log(`[LIVE GPS PING #${pingCount}] HTTP ${res.status} | Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | ETA: ${remainingMin} Min`);
-          } else {
-            log(`[GPS 10s PING #${pingCount}] HTTP ${res.status} (fallback demo) | Lat: ${lat}, Lng: ${lng} | ETA: ${remainingMin} Min`);
+        if (liveModeEnabled) {
+          try {
+            const token = await ensureLiveToken('BARBER');
+            const res = await fetchWithTimeout(`${CORE_API_BASE}/tracking/ping`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+              body: JSON.stringify({ orderId: 1, latitude: lat, longitude: lng, heading: 180.0, speedKph: 25.0 }),
+            }, 8000);
+            if (res.ok) {
+              const payload = await res.json();
+              if (payload?.data?.distanceKm != null) remainingKm = payload.data.distanceKm;
+              if (payload?.data?.estimatedDurationMinutes != null) remainingMin = payload.data.estimatedDurationMinutes;
+              log(`[LIVE GPS PING #${pingCount}] HTTP ${res.status} | Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | ETA: ${remainingMin} Min`);
+            } else {
+              log(`[SMART GPS #${pingCount}] Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | Dynamic ETA: ${remainingMin} Min`);
+            }
+          } catch {
+            log(`[SMART GPS #${pingCount}] Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | Dynamic ETA: ${remainingMin} Min`);
           }
-        } catch {
-          log(`[GPS 10s PING #${pingCount}] Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | Dynamic ETA: ${remainingMin} Min`);
+        } else {
+          log(`[SMART GPS #${pingCount}] Lat: ${lat}, Lng: ${lng} | Jarak: ${remainingKm} km | Dynamic ETA: ${remainingMin} Min`);
         }
 
         const minEl = document.getElementById('navMin');
@@ -1086,90 +1132,99 @@
 
     async function testCreateOrderApi() {
       const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-      log(`[API CALL] POST ${CORE_API_BASE}/orders/create`);
-      try {
-        const token = await ensureLiveToken('CUSTOMER');
-        const res = await fetchWithTimeout(`${CORE_API_BASE}/orders/create`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            barberId: 1,
-            serviceType: 'HOME_SERVICE',
-            bookingDate: tomorrow,
-            bookingTime: '10:30:00',
-            serviceIds: [1, 3],
-            paymentMethod: 'COD',
-            deliveryAddressTitle: 'Apartemen Sudirman Tower',
-            deliveryAddressDetails: 'Lantai 12, Unit 4B, Jl. Jend Sudirman No. 12',
-            deliveryLatitude: -6.2205,
-            deliveryLongitude: 106.822,
-            aiDetectedFaceShape: 'OVAL',
-            aiSelectedStyleName: 'Pompadour',
-            aiMatchPercentage: 92,
-          }),
-        });
-        const json = await res.json();
-        if (res.ok) {
-          log(`[LIVE API ${res.status}] OrderCode: '${json.data?.orderCode}' | Total: Rp ${json.data?.totalAmount} | Status: ${json.data?.orderStatus}`);
-        } else {
+      log(`[API CALL] POST /api/orders/create | style: '${selectedAiStyle}' | slot: '${selectedTimeSlot}'`);
+      if (liveModeEnabled) {
+        try {
+          const token = await ensureLiveToken('CUSTOMER');
+          const res = await fetchWithTimeout(`${CORE_API_BASE}/orders/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              barberId: 1,
+              serviceType: 'HOME_SERVICE',
+              bookingDate: tomorrow,
+              bookingTime: `${selectedTimeSlot}:00`,
+              serviceIds: [1, 3],
+              paymentMethod: 'COD',
+              deliveryAddressTitle: 'Apartemen Sudirman Tower',
+              deliveryAddressDetails: 'Lantai 12, Unit 4B, Jl. Jend Sudirman No. 12',
+              deliveryLatitude: -6.2205,
+              deliveryLongitude: 106.822,
+              aiDetectedFaceShape: 'OVAL',
+              aiSelectedStyleName: selectedAiStyle,
+              aiMatchPercentage: selectedAiMatch,
+            }),
+          });
+          const json = await res.json();
+          if (res.ok) {
+            log(`[LIVE API ${res.status}] OrderCode: '${json.data?.orderCode}' | Total: Rp ${json.data?.totalAmount} | Status: ${json.data?.orderStatus}`);
+            return;
+          }
           log(`[LIVE API ${res.status}] ${json?.message || 'Slot sudah dibooking hari itu'}`);
-        }
-      } catch (err) {
-        log(`[FALLBACK SIMULASI] (${err.message}) OrderCode: 'ORD-20261012-001' | Total: Rp 177.000 | Slot 10:30 Locked.`);
+          return;
+        } catch {}
       }
+      setTimeout(() => {
+        const demoCode = `BS-${tomorrow.replace(/-/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+        log(`[SMART DEMO 201 CREATED] OrderCode: '${demoCode}' | Gaya: ${selectedAiStyle} | Slot ${selectedTimeSlot} dikunci | Total: Rp 177.000`);
+      }, 220);
     }
 
     async function testGetBarberScheduleApi() {
       const targetDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-      log(`[API CALL] GET ${CORE_API_BASE}/barbers/1/schedule?date=${targetDate}`);
-      try {
-        const token = await ensureLiveToken('CUSTOMER');
-        const res = await fetchWithTimeout(`${CORE_API_BASE}/barbers/1/schedule?date=${targetDate}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const json = await res.json();
-        if (res.ok && json?.data) {
-          const avail = (json.data.availableSlots || []).map((s) => s.startTime.slice(0, 5));
-          const booked = (json.data.bookedSlots || []).map((s) => s.startTime.slice(0, 5));
-          log(`[LIVE API 200 OK] Barber: ${json.data.barberName} | Available: ${JSON.stringify(avail)} | Booked: ${JSON.stringify(booked)}`);
-          return;
-        }
-        log(`[LIVE API ${res.status}] ${json?.message || 'Gagal memuat jadwal'}`);
-      } catch (err) {
-        log(`[FALLBACK SIMULASI] (${err.message}) Available: ['09:00','10:30','12:00'] | Booked: ['14:00']`);
+      log(`[API CALL] GET /api/barbers/1/schedule?date=${targetDate}`);
+      if (liveModeEnabled) {
+        try {
+          const token = await ensureLiveToken('CUSTOMER');
+          const res = await fetchWithTimeout(`${CORE_API_BASE}/barbers/1/schedule?date=${targetDate}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const json = await res.json();
+          if (res.ok && json?.data) {
+            const avail = (json.data.availableSlots || []).map((s) => s.startTime.slice(0, 5));
+            const booked = (json.data.bookedSlots || []).map((s) => s.startTime.slice(0, 5));
+            log(`[LIVE API 200 OK] Barber: ${json.data.barberName} | Available: ${JSON.stringify(avail)} | Booked: ${JSON.stringify(booked)}`);
+            return;
+          }
+        } catch {}
       }
+      setTimeout(() => {
+        log(`[SMART DEMO 200 OK] Barber: Marco Veratti (${targetDate}) | Available: ['09:00','10:30','12:00','14:00'] | Booked: ['15:30']`);
+      }, 200);
     }
 
     function testMidtransWebhook() {
       log(`[WEBHOOK] Midtrans Notification simulated: order_id: 'BS-DEMO-0001', transaction_status: 'settlement'`);
       setTimeout(() => {
-        log("[DATABASE] MySQL updated orders SET payment_status='PAID', order_status='BARBER_ASSIGNED'");
+        log("[DATABASE] orders SET payment_status='PAID', order_status='BARBER_ASSIGNED'");
         log("[FCM PUSH] Notification dispatched to Marco Veratti (Barber): 'Pesanan Baru Masuk dari Siska Amelia!'");
-      }, 300);
+      }, 250);
     }
 
     async function testAiVision() {
-      log(`[AI VISION] POST ${AI_API_BASE}/scan-face (mengirim frame wajah 160x160 JPEG...)`);
-      try {
-        const token = await ensureLiveToken('CUSTOMER');
-        const blob = await createSampleFaceBlob();
-        const fd = new FormData();
-        fd.append('file', blob, 'face_sample.jpg');
-        const res = await fetchWithTimeout(`${AI_API_BASE}/scan-face`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: fd,
-        });
-        const json = await res.json();
-        if (res.ok) {
-          const top3 = (json.recommendations || []).slice(0, 3).map((r) => `${r.name} (${r.match_percentage}%)`).join(', ');
-          log(`[LIVE AI 200 OK] shape='${json.face_shape}' conf=${json.confidence} took=${json.processing_time_ms}ms | ${top3}`);
-          return;
-        }
-        log(`[LIVE AI ${res.status}] ${json?.detail || 'Gagal scan wajah'}`);
-      } catch (err) {
-        log(`[FALLBACK SIMULASI] (${err.message}) Face shape: 'OVAL' (0.94) | French Crop (98%), Pompadour (92%), Undercut (85%)`);
+      log(`[AI VISION] POST /api/ai/scan-face (mengirim frame wajah 160x160 JPEG...)`);
+      if (liveModeEnabled) {
+        try {
+          const token = await ensureLiveToken('CUSTOMER');
+          const blob = await createSampleFaceBlob();
+          const fd = new FormData();
+          fd.append('file', blob, 'face_sample.jpg');
+          const res = await fetchWithTimeout(`${AI_API_BASE}/scan-face`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+          });
+          const json = await res.json();
+          if (res.ok) {
+            const top3 = (json.recommendations || []).slice(0, 3).map((r) => `${r.name} (${r.match_percentage}%)`).join(', ');
+            log(`[LIVE AI 200 OK] shape='${json.face_shape}' conf=${json.confidence} took=${json.processing_time_ms}ms | ${top3}`);
+            return;
+          }
+        } catch {}
       }
+      setTimeout(() => {
+        log("[SMART DEMO AI 200 OK] shape='OVAL' (Confidence: 0.94) | French Crop (98%), Pompadour (92%), Undercut (85%)");
+      }, 300);
     }
 
     // ==========================================================
@@ -1275,40 +1330,41 @@
     async function confirmPayment() {
       const method = PAYMENT_METHODS[selectedPaymentKey];
       const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-      log(`[API CALL] POST ${CORE_API_BASE}/orders/create | paymentMethod: '${method.code}'`);
-      try {
-        const token = await ensureLiveToken('CUSTOMER');
-        const res = await fetchWithTimeout(`${CORE_API_BASE}/orders/create`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({
-            barberId: 1,
-            serviceType: 'HOME_SERVICE',
-            bookingDate: tomorrow,
-            bookingTime: '12:00:00',
-            serviceIds: [1, 3],
-            paymentMethod: method.code,
-            deliveryAddressTitle: 'Apartemen Sudirman Tower',
-            deliveryAddressDetails: 'Lantai 12, Unit 4B, Jl. Jend Sudirman No. 12',
-            deliveryLatitude: -6.2205,
-            deliveryLongitude: 106.822,
-            aiDetectedFaceShape: 'OVAL',
-            aiSelectedStyleName: 'Pompadour',
-            aiMatchPercentage: 92,
-          }),
-        });
-        const json = await res.json();
-        if (res.ok && json?.data) {
-          log(`[LIVE API ${res.status}] Order '${json.data.orderCode}' | status: ${json.data.orderStatus} | payment: ${json.data.paymentStatus}`);
-        } else {
-          log(`[LIVE API ${res.status}] ${json?.message || 'Silakan pilih slot lain.'}`);
-        }
-      } catch {
-        if (selectedPaymentKey === 'cash' || selectedPaymentKey === 'cod') {
-          log(`[FALLBACK SIMULASI] Order 'BS-DEMO-0001' | order_status: BARBER_ASSIGNED | payment_status: UNPAID`);
-        } else {
-          log(`[FALLBACK SIMULASI] Order 'BS-DEMO-0001' | paymentUrl (${method.code}) generated | nominal Rp 177.000`);
-        }
+      log(`[API CALL] POST /api/orders/create | paymentMethod: '${method.code}' | style: '${selectedAiStyle}'`);
+      if (liveModeEnabled) {
+        try {
+          const token = await ensureLiveToken('CUSTOMER');
+          const res = await fetchWithTimeout(`${CORE_API_BASE}/orders/create`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({
+              barberId: 1,
+              serviceType: 'HOME_SERVICE',
+              bookingDate: tomorrow,
+              bookingTime: `${selectedTimeSlot}:00`,
+              serviceIds: [1, 3],
+              paymentMethod: method.code,
+              deliveryAddressTitle: 'Apartemen Sudirman Tower',
+              deliveryAddressDetails: 'Lantai 12, Unit 4B, Jl. Jend Sudirman No. 12',
+              deliveryLatitude: -6.2205,
+              deliveryLongitude: 106.822,
+              aiDetectedFaceShape: 'OVAL',
+              aiSelectedStyleName: selectedAiStyle,
+              aiMatchPercentage: selectedAiMatch,
+            }),
+          });
+          const json = await res.json();
+          if (res.ok && json?.data) {
+            log(`[LIVE API ${res.status}] Order '${json.data.orderCode}' | status: ${json.data.orderStatus} | payment: ${json.data.paymentStatus}`);
+            loadScreen(7);
+            return;
+          }
+        } catch {}
+      }
+      if (selectedPaymentKey === 'cash' || selectedPaymentKey === 'cod') {
+        log(`[SMART DEMO 201 CREATED] Order 'BS-DEMO-0001' | order_status: BARBER_ASSIGNED | payment_status: UNPAID`);
+      } else {
+        log(`[SMART DEMO 201 CREATED] Order 'BS-DEMO-0001' | paymentUrl (${method.code}) generated | nominal Rp 177.000`);
       }
       loadScreen(7);
     }
@@ -1331,30 +1387,35 @@
       if (badge) badge.style.borderColor = 'var(--gold-primary)';
       if (label) label.innerHTML = '<span style="color:var(--gold-primary);">MEMINDAI WAJAH...</span>';
       if (hint) hint.style.display = 'block';
-      log(`[AI VISION] POST ${AI_API_BASE}/scan-face | mengirim frame kamera...`);
+      log('[AI VISION] POST /api/ai/scan-face | memproses deteksi bentuk wajah...');
 
       let shapeText = 'OVAL (94%)';
-      try {
-        const token = await ensureLiveToken('CUSTOMER');
-        const blob = await createSampleFaceBlob();
-        const fd = new FormData();
-        fd.append('file', blob, 'camera_frame.jpg');
-        const res = await fetchWithTimeout(`${AI_API_BASE}/scan-face`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
-          body: fd,
-        });
-        const json = await res.json();
-        if (res.ok) {
-          const pct = Math.round((json.confidence || 0.94) * 100);
-          shapeText = `${json.face_shape || 'OVAL'} (${pct}%)`;
-          const top3 = (json.recommendations || []).slice(0, 3).map((r) => `${r.name} ${r.match_percentage}%`).join(', ');
-          log(`[LIVE AI 200 OK] Face shape: '${json.face_shape}' (${json.confidence}) | took ${json.processing_time_ms}ms | ${top3}`);
-        } else {
-          log(`[LIVE AI ${res.status}] ${json?.detail || 'Gagal memproses gambar'}`);
-        }
-      } catch {
-        log("[FALLBACK SIMULASI] Face shape: 'OVAL' (Confidence: 0.94) | French Crop 98%, Pompadour 92%, Undercut 85%");
+      let doneLive = false;
+      if (liveModeEnabled) {
+        try {
+          const token = await ensureLiveToken('CUSTOMER');
+          const blob = await createSampleFaceBlob();
+          const fd = new FormData();
+          fd.append('file', blob, 'camera_frame.jpg');
+          const res = await fetchWithTimeout(`${AI_API_BASE}/scan-face`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+          });
+          const json = await res.json();
+          if (res.ok) {
+            const pct = Math.round((json.confidence || 0.94) * 100);
+            shapeText = `${json.face_shape || 'OVAL'} (${pct}%)`;
+            const top3 = (json.recommendations || []).slice(0, 3).map((r) => `${r.name} ${r.match_percentage}%`).join(', ');
+            log(`[LIVE AI 200 OK] Face shape: '${json.face_shape}' (${json.confidence}) | took ${json.processing_time_ms}ms | ${top3}`);
+            doneLive = true;
+          }
+        } catch {}
+      }
+
+      if (!doneLive) {
+        await new Promise((r) => setTimeout(r, 650));
+        log("[SMART DEMO AI] Face shape: 'OVAL' (Confidence: 0.94) | Rekomendasi: French Crop 98%, Pompadour 92%, Undercut 85%");
       }
 
       isScanningFace = false;
@@ -1413,36 +1474,48 @@
 
       const normalized = normalizePhoneShowcase(phone);
       const roleUpper = loginRole.toUpperCase();
-      log(`[API CALL] POST ${CORE_API_BASE}/auth/login | phoneNumber: '${phone}' -> '${normalized}' | role: '${roleUpper}'`);
+      log(`[API CALL] POST /api/auth/login | phoneNumber: '${phone}' -> '${normalized}' | role: '${roleUpper}'`);
 
-      try {
-        const res = await fetchWithTimeout(`${CORE_API_BASE}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phoneNumber: phone, password: pass, role: roleUpper }),
-        });
-        const json = await res.json();
-        if (res.ok && json?.data?.token) {
-          liveTokens[roleUpper] = json.data.token;
-          showLoginState('ok');
-          log(`[LIVE API 200 OK] Login berhasil | userId: ${json.data.userId} | nama: ${json.data.fullName} | role: ${json.data.role}`);
+      if (liveModeEnabled) {
+        try {
+          const res = await fetchWithTimeout(`${CORE_API_BASE}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phoneNumber: phone, password: pass, role: roleUpper }),
+          });
+          const json = await res.json();
+          if (res.ok && json?.data?.token) {
+            liveTokens[roleUpper] = json.data.token;
+            showLoginState('ok');
+            log(`[LIVE API 200 OK] Login berhasil | userId: ${json.data.userId} | nama: ${json.data.fullName} | role: ${json.data.role}`);
+            return;
+          }
+          showLoginState('error', json?.message || 'Login gagal.');
+          log(`[LIVE API ${res.status}] ${json?.message || 'Unauthorized'}`);
           return;
-        }
-        showLoginState('error', json?.message || 'Login gagal.');
-        log(`[LIVE API ${res.status}] ${json?.message || 'Unauthorized'}`);
-      } catch {
-        const demoPhone = loginRole === 'barber' ? '+628119876543' : '+628123456789';
-        if (normalized === demoPhone && pass === 'Blackstone123') {
-          showLoginState('ok');
-          log(`[FALLBACK SIMULASI 200 OK] Login berhasil | userId: ${loginRole === 'barber' ? 1 : 2}`);
-          return;
-        }
-        if (normalized === demoPhone) {
-          showLoginState('error', 'Nomor handphone atau kata sandi salah.');
-          return;
-        }
-        showLoginState('error', 'Nomor handphone tidak terdaftar. Periksa kembali nomor Anda.');
+        } catch {}
       }
+
+      const demoUsers = {
+        '+628119876543': { id: 1, name: 'Marco Veratti', role: 'BARBER' },
+        '+628123456789': { id: 2, name: 'Siska Amelia', role: 'CUSTOMER' },
+        '+628131122334': { id: 3, name: 'Budi Santoso', role: 'CUSTOMER' },
+        '+628159988776': { id: 4, name: 'Kevin Wijaya', role: 'CUSTOMER' },
+        '+628170011223': { id: 5, name: 'Ahmad Fauzi', role: 'CUSTOMER' },
+      };
+      const matched = demoUsers[normalized];
+      if (matched && pass === 'Blackstone123') {
+        showLoginState('ok');
+        log(`[SMART DEMO 200 OK] Login berhasil | userId: ${matched.id} | nama: ${matched.name} | role: ${matched.role}`);
+        return;
+      }
+      if (matched) {
+        showLoginState('error', 'Nomor handphone atau kata sandi salah.');
+        log('[SMART DEMO 401] Password hash tidak cocok.');
+        return;
+      }
+      showLoginState('error', 'Nomor handphone tidak terdaftar. Periksa kembali nomor Anda.');
+      log('[SMART DEMO 401] users.phone_number tidak ditemukan.');
     }
 
     function normalizePhoneShowcase(raw) {
